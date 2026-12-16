@@ -145,6 +145,29 @@ dialog form{padding:22px;display:grid;gap:16px}
 .arow small{display:block;color:var(--mut);font-size:14px}
 .addf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:12px}
 @media(max-width:700px){.addf{grid-template-columns:1fr}}
+label.btn{display:inline-flex;align-items:center}
+.cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cardhead h2{margin:0}
+.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:700px){.search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search .q{grid-column:1/-1}}
+.found{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--mut);margin:0 0 6px}
+.found button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;min-height:36px;padding:0}
+.dayrow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 0}
+.dayrow small{display:block;color:var(--mut);font-size:13px;line-height:1.2}
+.stack{display:flex;height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.stack i{display:block;height:100%}
+.dayrow>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.mstats b{display:block;font-size:24px}
+.mx{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:17px}
+.mx.done{text-decoration:line-through;opacity:.5}
+.mine-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.myshare{color:var(--pos);font-weight:600}
+.photo-box{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.thumb{width:96px;height:96px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;cursor:zoom-in}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+#photoDlg img{display:block;width:100%;height:auto;border-radius:10px}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink);vertical-align:middle;margin-left:10px}
 </style>
 </head>
 <body>
@@ -159,7 +182,7 @@ dialog form{padding:22px;display:grid;gap:16px}
   </div>
   <div><span class="fl">參與者名字</span><div id="pList"></div></div>
   <p class="err" id="tripErr"></p>
-  <div class="acts"><button type="button" class="btn danger" id="tripDel" hidden>刪除旅程</button><button type="button" class="btn ghost" id="tripLeave" hidden>從我的旅程移除</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
+  <div class="acts"><button type="button" class="btn danger" id="tripDel" hidden>刪除旅程</button><button type="button" class="btn ghost" id="tripLeave" hidden>從我的旅程移除</button><button type="button" class="btn ghost" id="tripArch" hidden>標記為已結束</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
 </form></dialog>
 
 <dialog id="expDlg"><form id="expForm" method="dialog">
@@ -177,6 +200,14 @@ dialog form{padding:22px;display:grid;gap:16px}
   </div></div>
   <div><span class="fl">誰要分攤</span><div class="mems" id="eMems"></div><div class="sum" id="eSum"></div></div>
   <div class="f"><label for="eNote">備註（選填）</label><textarea id="eNote" maxlength="200"></textarea></div>
+  <div><span class="fl">收據照片（選填）</span>
+    <div class="photo-box">
+      <button type="button" class="thumb" id="ePhotoView" hidden aria-label="放大收據照片"><img id="ePhotoImg" alt=""></button>
+      <label class="btn ghost sm" for="ePhoto" id="ePhotoPick">拍照或選照片</label>
+      <input id="ePhoto" type="file" accept="image/*" hidden>
+      <button type="button" class="btn danger sm" id="ePhotoRm" hidden>移除照片</button>
+    </div>
+    <small class="hint" id="ePhotoMsg">照片會自動壓縮後再上傳。</small></div>
   <p class="err" id="expErr"></p>
   <div class="acts"><button type="button" class="btn danger" id="expDel" hidden>刪除</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
 </form></dialog>
@@ -196,6 +227,11 @@ dialog form{padding:22px;display:grid;gap:16px}
     <small>直接點朋友傳來的連結也可以，打開過的旅程會自動出現在「我的旅程」。</small></div>
   <p class="err" id="jErr"></p>
   <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn">打開</button></div>
+</form></dialog>
+
+<dialog id="photoDlg"><form method="dialog">
+  <div class="dh"><h2>收據照片</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <img id="photoBig" alt="收據照片">
 </form></dialog>
 
 <dialog id="askDlg"><form method="dialog">
@@ -234,6 +270,7 @@ async function fireBackend(cfg) {
     wCol: (p, cb, er) => F.onSnapshot(F.collection(d, p), s => cb(list(s)), er),
     gDoc: async p => { const s = await F.getDoc(F.doc(d, p)); return s.exists() ? s.data() : null; },
     sDoc: (p, v) => F.setDoc(F.doc(d, p), v),
+    mDoc: (p, v) => F.setDoc(F.doc(d, p), v, { merge: true }),
     uDoc: (p, v) => F.updateDoc(F.doc(d, p), v),
     dDoc: p => F.deleteDoc(F.doc(d, p)),
     dCol: async p => { const s = await F.getDocs(F.collection(d, p)); for (const x of s.docs) await F.deleteDoc(x.ref); },
@@ -254,6 +291,7 @@ function demoBackend() {
     wCol: (p, cb) => sub(() => cb(kids(p).map(k => ({ ...clone(data[k]), id: k.split('/').pop() })))),
     gDoc: async p => clone(data[p]),
     sDoc: async (p, v) => { data[p] = clone(v); save(); },
+    mDoc: async (p, v) => { data[p] = { ...(data[p] || {}), ...clone(v) }; save(); },
     uDoc: async (p, v) => { if (!data[p]) throw { code: 'not-found' }; Object.assign(data[p], clone(v)); save(); },
     dDoc: async p => { delete data[p]; save(); },
     dCol: async p => { kids(p).forEach(k => delete data[k]); save(); },
@@ -263,7 +301,10 @@ function demoBackend() {
 let be = null, me = null, phase = 'loading', isAdmin = false;
 let myTrips = [], myUnsub = null, allowList = [];
 let cur = { route: null, id: null, trip: undefined, exps: [], unsub: [], saved: false };
-let filter = 'all', delOpen = false;
+let filter = 'all', delOpen = false, q = '', fPayer = '', fDate = '', fMine = false;
+const resetFilters = () => { filter = 'all'; q = ''; fPayer = ''; fDate = ''; fMine = false; };
+const myRec = () => myTrips.find(x => x.id === cur.id);
+const myPid = () => { const p = myRec()?.me; return p && (cur.trip?.people || []).some(x => x.id === p) ? p : null; };
 const app = $('#app');
 const myName = () => me?.displayName || me?.email || '某人';
 
@@ -329,7 +370,7 @@ async function checkAccess() {
   let ok = isAdmin;
   if (!ok) { try { ok = !!(await be.gDoc('allow/' + me.email.toLowerCase())); } catch { ok = false; } }
   phase = ok ? 'ok' : 'denied';
-  if (ok && !myUnsub) myUnsub = be.wCol('users/' + me.uid + '/trips', l => { myTrips = l.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0)); if (!cur.id) render(); }, e => console.error(e));
+  if (ok && !myUnsub) myUnsub = be.wCol('users/' + me.uid + '/trips', l => { myTrips = l.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0)); render(); }, e => console.error(e));
   cur.route = '__reset'; openRoute();
 }
 function onUser(u) {
@@ -361,7 +402,7 @@ function openRoute() {
   if (cur.route === r) return render();
   cur.unsub.forEach(f => f());
   cur = { route: r, id: null, trip: undefined, exps: [], unsub: [], saved: false };
-  filter = 'all'; delOpen = false;
+  resetFilters(); delOpen = false;
   if (r.startsWith('trip:')) {
     const id = cur.id = r.slice(5);
     const gone = e => { console.error(e); cur.trip = null; render(); };
@@ -370,7 +411,7 @@ function openRoute() {
         cur.trip = t;
         if (t) {
           const mine = myTrips.find(x => x.id === id);
-          if (!cur.saved || mine?.name !== t.name) { cur.saved = true; run(be.sDoc(`users/${me.uid}/trips/${id}`, { name: t.name, openedAt: Date.now() })); }
+          if (!cur.saved || mine?.name !== t.name) { cur.saved = true; run(be.mDoc(`users/${me.uid}/trips/${id}`, { name: t.name, openedAt: Date.now() })); }
         }
         render();
       }, gone),
@@ -384,7 +425,14 @@ function openRoute() {
 addEventListener('hashchange', () => { openRoute(); scrollTo(0, 0); });
 
 /* ---------- 畫面 ---------- */
+// 重畫時保留游標位置（例如正在搜尋框打字時，朋友剛好新增了一筆）
 function render() {
+  const a = document.activeElement, fid = a && a.id && app.contains(a) ? a.id : null;
+  let sel = null; try { if (fid && a.selectionStart != null) sel = [a.selectionStart, a.selectionEnd]; } catch {}
+  draw();
+  if (fid) { const n = document.getElementById(fid); if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (sel) try { n.setSelectionRange(...sel); } catch {} } }
+}
+function draw() {
   if (phase === 'loading') { app.innerHTML = `<header class="top login"><div class="wrap"><h1>旅遊記帳</h1><p>載入中…</p></div></header>`; return; }
   if (phase === 'out') return renderLogin();
   if (phase === 'denied') return renderDenied();
@@ -420,6 +468,8 @@ function renderDenied() {
 const userBar = () => `<div class="user"><span>${esc(myName())}${me.email && me.displayName ? '（' + esc(me.email) + '）' : ''}</span>${isAdmin ? '<a href="#admin">管理使用名單</a>' : ''}<button data-act="signout">登出</button></div>`;
 
 function renderHome() {
+  const card = t => `<a class="trip" href="#trip-${esc(t.id)}"><b style="font-size:19px">${esc(t.name || '未命名旅程')}</b></a>`;
+  const act = myTrips.filter(t => !t.archived), arch = myTrips.filter(t => t.archived);
   app.innerHTML = `
   <header class="top"><div class="wrap">
     ${userBar()}
@@ -427,8 +477,9 @@ function renderHome() {
   </div></header>
   <main><div class="wrap">
     <h2>我的旅程</h2>
-    ${myTrips.length ? `<div class="trips">${myTrips.map(t => `<a class="trip" href="#trip-${esc(t.id)}"><b style="font-size:19px">${esc(t.name || '未命名旅程')}</b></a>`).join('')}</div>`
-      : '<p class="empty">還沒有旅程。建立一趟新旅程，或點朋友傳給你的旅程連結。</p>'}
+    ${act.length ? `<div class="trips">${act.map(card).join('')}</div>`
+      : `<p class="empty">${arch.length ? '目前沒有進行中的旅程。' : '還沒有旅程。建立一趟新旅程，或點朋友傳給你的旅程連結。'}</p>`}
+    ${arch.length ? `<details class="card" style="margin-top:28px"><summary>已結束的旅程（${arch.length}）</summary><div class="trips" style="margin-top:16px">${arch.map(card).join('')}</div></details>` : ''}
   </div></main>`;
 }
 
@@ -459,25 +510,84 @@ function renderGone() {
   <main><div class="wrap"><button class="btn" data-act="forget">從我的旅程移除</button></div></main>`;
 }
 
+const WD = '日一二三四五六';
+const ymd = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const dayLabel = s => { const d = ymd(s); return d ? `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）` : '未填日期'; };
+const xkey = x => x.from + '>' + x.to + '>' + x.amt;
+
+function settleText(t, s, xf, done) {
+  const people = t.people || [];
+  const L = [`【${t.name}】結算`, `總花費 ${money(s.total)}，${people.length} 人，平均每人 ${money(people.length ? s.total / people.length : 0)}`, ''];
+  if (xf.length) { L.push('誰要轉給誰：'); for (const x of xf) L.push(`・${nameOf(t, x.from)} → ${nameOf(t, x.to)}　${money(x.amt)}${done.has(xkey(x)) ? '（已轉）' : ''}`); }
+  else L.push('大家都打平了，不用互相轉帳。');
+  L.push('', '每個人的帳：');
+  for (const p of people) { const v = s.per[p.id], n = v.paid - v.owe; L.push(`・${p.name}：已付 ${money(v.paid)}，應分攤 ${money(v.owe)}，${n > 0 ? '應收 ' + money(n) : n < 0 ? '應付 ' + money(-n) : '打平'}`); }
+  L.push('', '明細：' + linkOf(cur.id));
+  return L.join('\n');
+}
+
+function mineCard(t, s, xf, done, mp) {
+  const people = t.people || [];
+  if (!mp) return `<section class="card" style="margin-bottom:28px"><h2>我的帳</h2>
+    <p style="margin:0">你是這趟旅程的哪一位？選了之後，這裡會直接顯示你付了多少、要轉給誰。</p>
+    <div class="mine-pick">${people.map(p => `<button class="fbtn" data-act="iam" data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div></section>`;
+  const v = s.per[mp], n = v.paid - v.owe;
+  const out = xf.filter(x => x.from === mp), inn = xf.filter(x => x.to === mp);
+  const rows = [...out.map(x => ({ x, txt: `我要轉給 <b>${esc(nameOf(t, x.to))}</b>` })), ...inn.map(x => ({ x, txt: `<b>${esc(nameOf(t, x.from))}</b> 要轉給我` }))];
+  return `<section class="card" style="margin-bottom:28px">
+    <div class="cardhead"><h2>我的帳（${esc(nameOf(t, mp))}）</h2><button class="btn ghost sm" data-act="iam" data-p="">不是我，換人</button></div>
+    <div class="mstats">
+      <div><span class="lbl">我已付</span><b class="num">${money(v.paid)}</b></div>
+      <div><span class="lbl">我應分攤</span><b class="num">${money(v.owe)}</b></div>
+      <div><span class="lbl">${n > 0 ? '我應收' : n < 0 ? '我應付' : '差額'}</span><b class="num ${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n ? money(Math.abs(n)) : '打平'}</b></div>
+    </div>
+    ${rows.length ? rows.map(({ x, txt }) => `<div class="mx${done.has(xkey(x)) ? ' done' : ''}"><span>${txt}</span><b class="num">${money(x.amt)}${done.has(xkey(x)) ? '　已轉' : ''}</b></div>`).join('')
+      : `<p class="empty" style="padding:6px 0 0">${cur.exps.some(e => !e.deleted) ? '你不用轉帳，也不用收錢。' : '新增支出後，這裡會顯示你要轉給誰。'}</p>`}
+  </section>`;
+}
+
+function dailyCard(list) {
+  const by = {};
+  for (const e of list) { const k = e.date || ''; const d = by[k] ||= { total: 0, n: 0, cats: {} }; const a = Math.round(e.amount || 0); d.total += a; d.n++; d.cats[e.cat] = (d.cats[e.cat] || 0) + a; }
+  const keys = Object.keys(by).sort((a, b) => (a || '9').localeCompare(b || '9'));
+  if (!keys.length) return `<section class="card"><h2>每日花費</h2><p class="empty">還沒有支出。</p></section>`;
+  const max = Math.max(1, ...keys.map(k => by[k].total)), first = ymd(keys.find(Boolean));
+  const dated = keys.filter(Boolean), total = dated.reduce((a, k) => a + by[k].total, 0);
+  const peak = dated.length ? dated.reduce((a, k) => by[k].total > by[a].total ? k : a) : null;
+  return `<section class="card"><h2>每日花費</h2>
+    ${keys.map(k => { const d = by[k], dd = ymd(k), nth = dd && first ? Math.round((dd - first) / 864e5) + 1 : null;
+      return `<div class="dayrow"><span>${dayLabel(k)}<small>${nth ? '第 ' + nth + ' 天・' : ''}${d.n} 筆</small></span>
+        <div class="stack" title="${CATS.filter(c => d.cats[c[0]]).map(c => c[1] + ' ' + money(d.cats[c[0]])).join('、')}">${CATS.filter(c => d.cats[c[0]]).map(c => `<i style="width:${(d.cats[c[0]] / max * 100).toFixed(2)}%;background:${c[2]}"></i>`).join('')}</div>
+        <span>${money(d.total)}</span></div>`; }).join('')}
+    ${dated.length ? `<p class="lbl" style="color:var(--mut);margin:10px 0 0">共 ${dated.length} 天有花費，平均每天 ${money(total / dated.length)}${dated.length > 1 ? `，花最多的是 ${dayLabel(peak)} ${money(by[peak].total)}` : ''}。顏色代表分類。</p>` : ''}
+  </section>`;
+}
+
 function renderTrip() {
   const t = cur.trip, people = t.people || [];
   const list = cur.exps.filter(e => !e.deleted);
   const gone = cur.exps.filter(e => e.deleted).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
   const s = summary(t, list);
   const xf = settle(s.per), done = new Set(t.done || []);
-  const left = xf.filter(x => !done.has(x.from + '>' + x.to + '>' + x.amt)).length;
+  const left = xf.filter(x => !done.has(xkey(x))).length;
   const avg = people.length ? s.total / people.length : 0;
   const catRows = CATS.filter(c => s.cats[c[0]]).sort((a, b) => s.cats[b[0]] - s.cats[a[0]]);
   const maxCat = Math.max(1, ...catRows.map(c => s.cats[c[0]]));
-  const shown = list.filter(e => filter === 'all' || e.cat === filter)
+  const mp = myPid(), kw = q.trim().toLowerCase();
+  if (!mp) fMine = false;
+  const dates = [...new Set(list.map(e => e.date || ''))].sort().reverse();
+  if (fDate && !dates.includes(fDate)) fDate = '';
+  const shown = list.filter(e => (filter === 'all' || e.cat === filter) && (!fPayer || e.payer === fPayer) && (!fDate || (e.date || '') === fDate)
+      && (!fMine || e.payer === mp || (e.members || []).includes(mp)) && (!kw || (e.title + ' ' + (e.note || '')).toLowerCase().includes(kw)))
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+  const filtered = filter !== 'all' || fPayer || fDate || fMine || kw;
   const days = []; for (const e of shown) { const d = days.at(-1); if (d && d.date === e.date) d.items.push(e); else days.push({ date: e.date, items: [e] }); }
 
   app.innerHTML = `
   <header class="top"><div class="wrap">
     <div class="bar"><a class="back" href="#">← 我的旅程</a>
       <div class="btns"><button class="btn ghost" data-act="share">邀請朋友</button><button class="btn ghost" data-act="editTrip">編輯旅程</button><button class="btn" data-act="newExp">＋ 新增支出</button></div></div>
-    <h1 style="margin-top:10px">${esc(t.name)}</h1>
+    <h1 style="margin-top:10px">${esc(t.name)}${myRec()?.archived ? '<span class="tag">已結束</span>' : ''}</h1>
     <div class="total">
       <div><div class="lbl">這趟旅程總共花費</div><div class="big num">${money(s.total)}</div></div>
       <div class="stats">
@@ -486,13 +596,14 @@ function renderTrip() {
         <div><span class="lbl">支出筆數</span><b class="num">${list.length} 筆</b></div>
       </div>
     </div>
-    <div class="chips">${people.map(p => `<span class="chip">${esc(p.name)}</span>`).join('')}</div>
+    <div class="chips">${people.map(p => `<span class="chip">${esc(p.name)}${p.id === mp ? '（我）' : ''}</span>`).join('')}</div>
   </div></header>
   <main><div class="wrap">
+    ${mineCard(t, s, xf, done, mp)}
     <div class="grid">
       <section class="card">
-        <h2>誰要轉給誰</h2>
-        ${xf.length ? xf.map(x => { const k = x.from + '>' + x.to + '>' + x.amt, d = done.has(k); return `
+        <div class="cardhead"><h2>誰要轉給誰</h2>${list.length ? '<button class="btn ghost sm" data-act="copySettle">複製結算結果</button>' : ''}</div>
+        ${xf.length ? xf.map(x => { const k = xkey(x), d = done.has(k); return `
           <div class="xfer${d ? ' done' : ''}">
             <div class="who"><b>${esc(nameOf(t, x.from))}</b><span class="arrow">轉給 →</span><b>${esc(nameOf(t, x.to))}</b></div>
             <div class="amt">${money(x.amt)}</div>
@@ -503,29 +614,39 @@ function renderTrip() {
       <section class="card">
         <h2>每個人的帳</h2>
         <table><thead><tr><th>名字</th><th>已付</th><th>應分攤</th><th>差額</th></tr></thead><tbody>
-        ${people.map(p => { const v = s.per[p.id], n = v.paid - v.owe; return `<tr><td>${esc(p.name)}</td><td>${money(v.paid)}</td><td>${money(v.owe)}</td><td class="${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n > 0 ? '應收 ' + money(n) : n < 0 ? '應付 ' + money(-n) : '打平'}</td></tr>`; }).join('')}
+        ${people.map(p => { const v = s.per[p.id], n = v.paid - v.owe; return `<tr><td>${esc(p.name)}${p.id === mp ? '（我）' : ''}</td><td>${money(v.paid)}</td><td>${money(v.owe)}</td><td class="${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n > 0 ? '應收 ' + money(n) : n < 0 ? '應付 ' + money(-n) : '打平'}</td></tr>`; }).join('')}
         </tbody></table>
         <p class="lbl" style="color:var(--mut);margin:10px 0 0">差額 = 已付 − 應分攤。應收的人會收到錢，應付的人要轉出去。</p>
       </section>
     </div>
-    <section class="card" style="margin-bottom:28px">
-      <h2>各分類花費</h2>
-      ${catRows.length ? catRows.map(c => `<div class="cat"><span>${c[1]}</span><div class="track"><i style="width:${(s.cats[c[0]] / maxCat * 100).toFixed(1)}%;background:${c[2]}"></i></div><span>${money(s.cats[c[0]])}</span></div>`).join('') : '<p class="empty">還沒有支出。</p>'}
-    </section>
+    <div class="grid">
+      <section class="card">
+        <h2>各分類花費</h2>
+        ${catRows.length ? catRows.map(c => `<div class="cat"><span>${c[1]}</span><div class="track"><i style="width:${(s.cats[c[0]] / maxCat * 100).toFixed(1)}%;background:${c[2]}"></i></div><span>${money(s.cats[c[0]])}</span></div>`).join('') : '<p class="empty">還沒有支出。</p>'}
+      </section>
+      ${dailyCard(list)}
+    </div>
     <section>
       <h2>支出明細</h2>
-      <div class="filters">${[['all', '全部'], ...CATS.map(c => [c[0], c[1]])].map(([k, l]) => `<button class="fbtn" data-act="filter" data-k="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}</div>
-      ${days.length ? days.map(d => `<div class="day">${esc(d.date || '未填日期')}・${money(d.items.reduce((a, e) => a + Math.round(e.amount || 0), 0))}</div>` + d.items.map(e => {
+      ${list.length ? `<div class="search">
+        <input class="q" id="q" type="search" placeholder="搜尋項目或備註" value="${esc(q)}" aria-label="搜尋支出" autocomplete="off">
+        <select id="fPayer" aria-label="依付款人篩選"><option value="">所有付款人</option>${people.map(p => `<option value="${esc(p.id)}" ${fPayer === p.id ? 'selected' : ''}>${esc(p.name)} 付的</option>`).join('')}</select>
+        <select id="fDate" aria-label="依日期篩選"><option value="">所有日期</option>${dates.map(d => `<option value="${esc(d)}" ${fDate === d ? 'selected' : ''}>${dayLabel(d)}</option>`).join('')}</select>
+      </div>
+      <div class="filters">${[['all', '全部'], ...CATS.map(c => [c[0], c[1]])].map(([k, l]) => `<button class="fbtn" data-act="filter" data-k="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}${mp ? `<button class="fbtn" data-act="mine" aria-pressed="${fMine}">只看跟我有關</button>` : ''}</div>
+      ${filtered ? `<p class="found"><span>找到 ${shown.length} 筆，共 ${money(shown.reduce((a, e) => a + Math.round(e.amount || 0), 0))}${fMine ? `，我分攤 ${money(shown.reduce((a, e) => a + (sharesOf(e)[mp] || 0), 0))}` : ''}</span><button data-act="clearF">清除篩選</button></p>` : ''}` : ''}
+      ${days.length ? days.map(d => `<div class="day">${dayLabel(d.date)}・${money(d.items.reduce((a, e) => a + Math.round(e.amount || 0), 0))}</div>` + d.items.map(e => {
         const c = catOf(e.cat), sh = sharesOf(e);
         return `<button class="exp" data-act="editExp" data-id="${esc(e.id)}">
           <span class="dot" style="background:${c[2]}"></span>
           <span class="exm"><b>${esc(e.title)}</b>
-            <small>${c[1]}・${esc(nameOf(t, e.payer))} 付・${e.mode === 'custom' ? '自訂金額' : '平均分'} ${Object.keys(sh).length} 人</small>
+            <small>${c[1]}・${esc(nameOf(t, e.payer))} 付・${e.mode === 'custom' ? '自訂金額' : '平均分'} ${Object.keys(sh).length} 人${mp && sh[mp] != null ? `・<span class="myshare">我分攤 ${money(sh[mp])}</span>` : ''}</small>
             <small>${Object.entries(sh).map(([p, v]) => esc(nameOf(t, p)) + ' ' + money(v)).join('、')}</small>
             ${e.note ? `<small>備註：${esc(e.note)}</small>` : ''}
+            ${e.photo ? '<small>📎 有收據照片</small>' : ''}
             ${e.by ? `<small>${esc(e.by)} 記錄${e.editedBy && e.editedBy !== e.by ? '，' + esc(e.editedBy) + ' 修改過' : ''}</small>` : ''}</span>
           <span class="exa">${money(e.amount)}</span></button>`; }).join('')).join('')
-        : `<p class="empty">${list.length ? '這個分類沒有支出。' : '還沒有支出，按「新增支出」記下第一筆。'}</p>`}
+        : `<p class="empty">${list.length ? '沒有符合條件的支出。' : '還沒有支出，按「新增支出」記下第一筆。'}</p>`}
     </section>
     ${gone.length ? `<details class="card" id="delBox" style="margin-top:28px" ${delOpen ? 'open' : ''}><summary>最近刪除（${gone.length}）</summary>
       ${gone.map(e => `<div class="drow"><span><b>${esc(e.title)}</b><small>${money(e.amount)}・${esc(nameOf(t, e.payer))} 付・${esc(e.date || '')}${e.deletedBy ? '・' + esc(e.deletedBy) + ' 刪除' : ''}</small></span>
@@ -568,10 +689,14 @@ function openShare() {
   $('#sMsg').value = `一起記帳：${cur.trip.name}\n${link}\n用 Google 帳號登入就能看（要先被加入使用名單）。`;
   $('#shareDlg').showModal();
 }
-$('#sCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('#sMsg').value); toast('已複製，可以貼到群組了'); }
-  catch { $('#sMsg').select(); toast('請按 Ctrl+C（手機長按）複製'); }
-};
+async function copyText(text, ok = '已複製，可以貼到群組了') {
+  try { await navigator.clipboard.writeText(text); return toast(ok); } catch {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(ta); ta.select();
+  let done = false; try { done = document.execCommand('copy'); } catch {}
+  ta.remove(); toast(done ? ok : '這個瀏覽器不能自動複製，請改用其他瀏覽器');
+}
+$('#sCopy').onclick = () => copyText($('#sMsg').value);
 
 /* ---------- 旅程表單 ---------- */
 let tripEdit = false, pRows = [];
@@ -587,6 +712,7 @@ function openTrip(edit) {
   $('#tName').value = t?.name || '';
   pRows = t ? t.people.map(p => ({ ...p })) : [{ id: 'p' + rand(8), name: '' }, { id: 'p' + rand(8), name: '' }];
   $('#tripDel').hidden = !t || !canDelTrip(); $('#tripLeave').hidden = !t; $('#tripErr').textContent = '';
+  $('#tripArch').hidden = !t; $('#tripArch').textContent = myRec()?.archived ? '移回進行中' : '標記為已結束';
   drawPeople(); $('#tripDlg').showModal();
 }
 $('#pList').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) pRows[i].name = e.target.value; });
@@ -618,12 +744,18 @@ $('#tripDel').onclick = async () => {
   if (!(await ask(`確定要刪除「${cur.trip.name}」和裡面的 ${cur.exps.length} 筆支出嗎？所有朋友都會看不到這趟旅程，而且無法復原。`, '刪除旅程'))) return;
   $('#tripDlg').close();
   const id = cur.id;
-  try { await be.dCol('trips/' + id + '/expenses'); await be.dDoc('trips/' + id); await be.dDoc(`users/${me.uid}/trips/${id}`); location.hash = ''; toast('已刪除旅程'); }
+  try { await be.dCol('trips/' + id + '/photos'); await be.dCol('trips/' + id + '/expenses'); await be.dDoc('trips/' + id); await be.dDoc(`users/${me.uid}/trips/${id}`); location.hash = ''; toast('已刪除旅程'); }
   catch (e) { fail(e); }
 };
 $('#tripLeave').onclick = async () => {
   if (!(await ask('只會從你的「我的旅程」移除，帳目還在，朋友也還看得到。之後要再打開，點旅程連結就可以。', '移除'))) return;
   $('#tripDlg').close(); run(be.dDoc(`users/${me.uid}/trips/${cur.id}`)); location.hash = '';
+};
+// 封存只影響自己的「我的旅程」，朋友那邊不受影響
+$('#tripArch').onclick = () => {
+  const arch = !myRec()?.archived;
+  run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { name: cur.trip.name, archived: arch }));
+  $('#tripDlg').close(); toast(arch ? '已移到「已結束的旅程」' : '已移回進行中');
 };
 
 /* ---------- 支出表單 ---------- */
@@ -670,8 +802,53 @@ function openExp(eid) {
   $('#eMems').innerHTML = `<div class="mem all"><label><input type="checkbox" id="eAll">全選</label></div>` +
     t.people.map(p => `<div class="mem" data-p="${esc(p.id)}"><label><input type="checkbox" data-p="${esc(p.id)}" ${mem.has(p.id) ? 'checked' : ''}>${esc(p.name)}</label><span class="sh"></span><input class="cu" type="number" inputmode="numeric" min="0" step="1" data-p="${esc(p.id)}" value="${esc(e?.custom?.[p.id] ?? '')}" placeholder="0" aria-label="${esc(p.name)} 的金額"></div>`).join('');
   $('#expDel').hidden = !e; $('#expErr').textContent = '';
+  photo = { data: null, changed: false, had: !!e?.photo };
+  $('#ePhoto').value = ''; drawPhoto(e?.photo ? '照片載入中…' : '');
+  if (e?.photo) be.gDoc(`trips/${cur.id}/photos/${e.id}`).then(d => {
+    if (expEdit !== e.id || photo.changed) return;
+    photo.data = d?.img || null; drawPhoto(d?.img ? '' : '找不到這張照片');
+  }, er => { console.error(er); if (expEdit === e.id) drawPhoto('照片載入失敗'); });
   preview(); $('#expDlg').showModal();
 }
+
+/* ---------- 收據照片：壓縮成 JPEG 後存在 Firestore（免費方案不能用 Storage） ---------- */
+let photo = { data: null, changed: false, had: false };
+function drawPhoto(msg) {
+  const has = !!photo.data;
+  $('#ePhotoView').hidden = !has; if (has) $('#ePhotoImg').src = photo.data;
+  $('#ePhotoRm').hidden = !has;
+  $('#ePhotoPick').textContent = has ? '換一張' : '拍照或選照片';
+  $('#ePhotoMsg').textContent = msg || (has ? '點照片可以放大。' : '照片會自動壓縮後再上傳。');
+}
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    let max = 1400, qy = 0.72, out = '';
+    for (let k = 0; k < 7; k++) {
+      const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * r)); c.height = Math.max(1, Math.round(img.naturalHeight * r));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', qy);
+      if (out.length <= 500000) return out;
+      max = Math.round(max * 0.8); qy = Math.max(0.45, qy - 0.07);
+    }
+    return out.length <= 900000 ? out : null;
+  } finally { URL.revokeObjectURL(url); }
+}
+$('#ePhoto').addEventListener('change', async ev => {
+  const f = ev.target.files?.[0]; if (!f) return;
+  ev.stopPropagation();
+  drawPhoto('壓縮中…');
+  try {
+    const d = await shrink(f);
+    if (!d) return drawPhoto('照片太大，請換一張');
+    photo.data = d; photo.changed = true;
+    drawPhoto(`已壓縮成 ${Math.round(d.length * 0.75 / 1024)} KB，按「儲存」才會上傳。`);
+  } catch (e) { console.error(e); drawPhoto('讀不到這張照片，請換一張（建議用 JPG 或 PNG）'); }
+});
+$('#ePhotoRm').onclick = () => { photo.data = null; photo.changed = true; $('#ePhoto').value = ''; drawPhoto('照片已移除，按「儲存」後生效。'); };
+$('#ePhotoView').onclick = () => { $('#photoBig').src = photo.data; $('#photoDlg').showModal(); };
 $('#expForm').addEventListener('input', preview);
 $('#expForm').addEventListener('change', e => {
   if (e.target.id === 'eAll') for (const b of $('#eMems').querySelectorAll('input[type=checkbox][data-p]')) b.checked = e.target.checked;
@@ -690,7 +867,14 @@ $('#expForm').addEventListener('submit', ev => {
     if (got !== f.amount) return err.textContent = `自訂金額加起來是 ${money(got)}，要等於 ${money(f.amount)}`;
   }
   const id = expEdit || 'e' + rand(12), old = cur.exps.find(x => x.id === id) || {};
+  let hasPhoto = !!old.photo;
+  if (photo.changed) {
+    const pp = `trips/${cur.id}/photos/${id}`;
+    if (photo.data) { run(be.sDoc(pp, { img: photo.data, by: myName(), at: Date.now() })); hasPhoto = true; }
+    else { if (old.photo) run(be.dDoc(pp)); hasPhoto = false; }
+  }
   run(be.sDoc(`trips/${cur.id}/expenses/${id}`, {
+    photo: hasPhoto,
     title, cat: $('#expForm').querySelector('[name=cat]:checked').value, amount: f.amount, payer: f.payer, mode: f.mode, members: f.members, custom,
     date: $('#eDate').value || today(), note: $('#eNote').value.trim(), deleted: false,
     by: old.by || myName(), byUid: old.byUid || me.uid, editedBy: expEdit ? myName() : null,
@@ -724,8 +908,18 @@ document.addEventListener('click', async ev => {
   else if (a === 'restore') { run(be.uDoc(`trips/${cur.id}/expenses/${el.dataset.id}`, { deleted: false })); toast('已復原'); }
   else if (a === 'purge') {
     const e = cur.exps.find(x => x.id === el.dataset.id);
-    if (e && await ask(`永久刪除「${e.title}」？這次就真的無法復原了。`, '永久刪除')) run(be.dDoc(`trips/${cur.id}/expenses/${e.id}`));
+    if (e && await ask(`永久刪除「${e.title}」？這次就真的無法復原了。`, '永久刪除')) {
+      if (e.photo) run(be.dDoc(`trips/${cur.id}/photos/${e.id}`));
+      run(be.dDoc(`trips/${cur.id}/expenses/${e.id}`));
+    }
   }
+  else if (a === 'copySettle') {
+    const list = cur.exps.filter(e => !e.deleted), s = summary(cur.trip, list);
+    copyText(settleText(cur.trip, s, settle(s.per), new Set(cur.trip.done || [])), '已複製結算結果，可以貼到群組了');
+  }
+  else if (a === 'iam') run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { name: cur.trip.name, me: el.dataset.p || null }));
+  else if (a === 'mine') { fMine = !fMine; render(); }
+  else if (a === 'clearF') { resetFilters(); render(); }
   else if (a === 'unallow') {
     const id = el.dataset.id;
     if (await ask(`把 ${id} 從使用名單移除？對方之後就不能再登入使用。`, '移除')) run(be.dDoc('allow/' + id));
@@ -735,6 +929,15 @@ document.addEventListener('click', async ev => {
     el.checked ? set.add(k) : set.delete(k);
     run(be.uDoc('trips/' + cur.id, { done: [...set] }));
   }
+});
+
+/* ---------- 搜尋與篩選 ---------- */
+// 注音、拼音選字中先不重畫，選完字（compositionend）再更新
+app.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; if (!e.isComposing) render(); } });
+app.addEventListener('compositionend', e => { if (e.target.id === 'q') { q = e.target.value; render(); } });
+app.addEventListener('change', e => {
+  if (e.target.id === 'fPayer') { fPayer = e.target.value; render(); }
+  else if (e.target.id === 'fDate') { fDate = e.target.value; render(); }
 });
 
 /* ---------- 啟動 ---------- */
