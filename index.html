@@ -36,6 +36,10 @@ h2{font-size:18px;line-height:1.3;margin:0 0 10px}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);width:100%}
 textarea{min-height:64px;resize:vertical}
+/* iPhone 的日期欄位預設會比畫面寬，限制在欄位寬度內 */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+html,body{overflow-x:hidden;max-width:100%}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .num{font-variant-numeric:tabular-nums}
@@ -88,6 +92,19 @@ textarea{min-height:64px;resize:vertical}
 .ulinks a{color:inherit;display:inline-flex;align-items:center;min-height:36px}
 .trip{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}
 .trip:hover{border-color:var(--accent)}
+.swipe{position:relative;margin-top:12px;border-radius:20px;overflow:hidden}
+.swipe .trip{margin-top:0;position:relative;z-index:1;transition:transform .22s ease;touch-action:pan-y}
+.swipe.open .trip{transform:translateX(calc(-1 * var(--w)))}
+.swipe.drag .trip{transition:none}
+.swipe.hint .trip{animation:nudge 1.4s ease}
+@keyframes nudge{0%,100%{transform:none}30%,60%{transform:translateX(-64px)}}
+.sacts{position:absolute;top:0;right:0;bottom:0;display:flex}
+.sacts button{width:78px;border:0;color:#fff;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.sacts span{font-size:20px}
+.tlink{flex:1;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:44px}
+.tmore{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;color:var(--mut);font-size:20px;cursor:pointer;opacity:.7}
+.tmore:hover{background:var(--bg);opacity:1}
+.trip.gone{opacity:.6}
 .trip b{font-size:17px}
 details.card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px;color:var(--mut)}
 details.card>summary::-webkit-details-marker{display:none}
@@ -155,7 +172,7 @@ details.card[open]>summary .chev{transform:rotate(180deg)}
 /* 使用名單 */
 .addf{display:grid;gap:10px}
 /* 對話框 */
-dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog{overflow-x:hidden;overscroll-behavior:contain;border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(19,48,74,.45)}
 dialog form{padding:20px;display:grid;gap:14px}
 .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);margin:-20px -20px 0;padding:16px 14px 6px 20px}
@@ -195,7 +212,7 @@ dialog form{padding:20px;display:grid;gap:14px}
 .askbox{text-align:center}
 .askbox .bubble{width:60px;height:60px;font-size:28px;margin:4px auto 0;background:var(--tint1)}
 .askbox .acts{justify-content:center}
-#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px);z-index:10}
+#toast{position:fixed;left:12px;right:12px;bottom:86px;margin:0 auto;width:fit-content;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px);z-index:10}
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;min-height:36px;padding:0 14px;cursor:pointer}
 .note{background:var(--accent);color:var(--accent-ink);padding:8px 0;font-size:14px}
@@ -215,7 +232,7 @@ dialog form{padding:20px;display:grid;gap:14px}
   </div>
   <div><span class="fl">大家的名字</span><div id="pList"></div></div>
   <p class="err" id="tripErr"></p>
-  <div class="acts"><button type="button" class="btn ghost sm" id="tripArch" hidden>標記為已結束</button><button type="button" class="btn ghost sm" id="tripLeave" hidden>從我的旅程移除</button><button type="button" class="btn danger sm" id="tripDel" hidden>刪除旅程</button></div>
+  <div class="acts"><button type="button" class="btn ghost sm" id="tripArch" hidden>🏁 結束旅程</button><button type="button" class="btn ghost sm" id="tripLeave" hidden>從我的旅程移除</button><button type="button" class="btn danger sm" id="tripDel" hidden>刪除旅程</button></div>
   <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn" id="tripOk">出發！</button></div>
 </form></dialog>
 
@@ -337,12 +354,22 @@ function demoBackend() {
 
 let be = null, me = null, phase = 'loading', isAdmin = false;
 let myTrips = [], myUnsub = null, allowList = [];
+// 首頁要知道每趟旅程是否已結束（存在旅程本身，所有人同步）
+let tripInfo = {}, tripWatch = {}, swipeOpen = null, archOpen = false, suppressClick = 0;
+function syncWatch() {
+  const ids = new Set(myTrips.map(t => t.id));
+  for (const id in tripWatch) if (!ids.has(id)) { tripWatch[id](); delete tripWatch[id]; delete tripInfo[id]; }
+  for (const id of ids) if (!tripWatch[id]) tripWatch[id] = be.wDoc('trips/' + id, d => { tripInfo[id] = d; if (!cur.id) render(); }, e => console.error(e));
+}
 let cur = { route: null, id: null, trip: undefined, exps: [], unsub: [], saved: false };
 let tab = 'settle', filter = 'all', delOpen = false, q = '', fPayer = '', fDate = '', fMine = false;
 const resetFilters = () => { filter = 'all'; q = ''; fPayer = ''; fDate = ''; fMine = false; };
 const myRec = () => myTrips.find(x => x.id === cur.id);
 const myPid = () => { const p = myRec()?.me; return p && (cur.trip?.people || []).some(x => x.id === p) ? p : null; };
 const app = $('#app');
+// 每次打開視窗都從最上面開始（不然會停在上次滑到的位置）
+const _showModal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () { _showModal.call(this); this.scrollTop = 0; };
 const myName = () => me?.displayName || me?.email || '某人';
 
 function toast(t, act, fn) {
@@ -407,11 +434,12 @@ async function checkAccess() {
   let ok = isAdmin;
   if (!ok) { try { ok = !!(await be.gDoc('allow/' + me.email.toLowerCase())); } catch { ok = false; } }
   phase = ok ? 'ok' : 'denied';
-  if (ok && !myUnsub) myUnsub = be.wCol('users/' + me.uid + '/trips', l => { myTrips = l.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0)); render(); }, e => console.error(e));
+  if (ok && !myUnsub) myUnsub = be.wCol('users/' + me.uid + '/trips', l => { myTrips = l.sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0)); syncWatch(); render(); }, e => console.error(e));
   cur.route = '__reset'; openRoute();
 }
 function onUser(u) {
   if (myUnsub) { myUnsub(); myUnsub = null; }
+  for (const id in tripWatch) tripWatch[id](); tripWatch = {}; tripInfo = {}; swipeOpen = null;
   cur.unsub.forEach(f => f()); cur = { route: null, id: null, trip: undefined, exps: [], unsub: [], saved: false };
   me = u; myTrips = [];
   if (!u) { phase = 'out'; return render(); }
@@ -502,7 +530,7 @@ function avOf(t, id, size = '') {
 }
 const catIco = (k, size = '') => { const c = catOf(k); return `<span class="av ${size}" style="background:${c[2]}26" aria-hidden="true">${c[3]}</span>`; };
 const TRIP_ICO = ['📍', '🏖️', '⛰️', '🍜', '✈️', '🚗', '🏯', '🎡'];
-const hashOf = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const hashOf = s => [...String(s)].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
 function renderLogin() {
   app.innerHTML = `<div class="center">
@@ -529,21 +557,35 @@ function renderDenied() {
 
 function renderHome() {
   const first = esc(me.displayName ? [...me.displayName.trim()][0] : '我');
+  // 每張卡片往左滑（或按 ⋯）會露出：結束旅程／移回進行中，以及刪除（建立者）或移除（其他人）
   const card = t => {
-    const h = hashOf(t.id), sub = t.n ? `${t.n} 人・${t.total ? money(t.total) : '還沒有支出'}` : '點進去看看';
-    return `<a class="trip" href="#trip-${esc(t.id)}"><span class="av lg" style="background:var(--tint${h % 3 + 1})" aria-hidden="true">${TRIP_ICO[h % TRIP_ICO.length]}</span>
-      <span style="flex:1"><b>${esc(t.name || '未命名旅程')}</b><span class="sub">${sub}</span></span></a>`;
+    const info = tripInfo[t.id], gone = info === null, ended = !!info?.ended, h = hashOf(t.id);
+    const n = info?.people?.length || t.n;
+    const sub = gone ? '這趟旅程已經被刪除了' : n ? `${n} 人・${t.total ? money(t.total) : '還沒有支出'}` : '點進去看看';
+    const acts = gone ? [['leave', '移除', '🧹', '#6b8199']]
+      : [ended ? ['reopen', '移回進行中', '↩️', '#2f78b7'] : ['end', '結束旅程', '🏁', '#2f78b7'], canDelId(t.id) ? ['del', '刪除', '🗑️', '#c94a5c'] : ['leave', '移除', '👋', '#6b8199']];
+    return `<div class="swipe${swipeOpen === t.id ? ' open' : ''}" data-id="${esc(t.id)}" style="--w:${acts.length * 78}px">
+      <div class="sacts">${acts.map(([k, l, ic, c]) => `<button data-act="trip-${k}" data-id="${esc(t.id)}" style="background:${c}"><span aria-hidden="true">${ic}</span>${l}</button>`).join('')}</div>
+      <div class="trip${gone ? ' gone' : ''}"><a class="tlink" href="#trip-${esc(t.id)}"><span class="av lg" style="background:var(--tint${h % 3 + 1})" aria-hidden="true">${TRIP_ICO[h % TRIP_ICO.length]}</span>
+        <span style="flex:1"><b>${esc(t.name || '未命名旅程')}</b><span class="sub">${sub}</span></span></a>
+        <button class="tmore" data-act="swipe" data-id="${esc(t.id)}" aria-label="「${esc(t.name || '未命名旅程')}」的更多選項" aria-expanded="${swipeOpen === t.id}">⋯</button></div>
+    </div>`;
   };
-  const act = myTrips.filter(t => !t.archived), arch = myTrips.filter(t => t.archived);
+  const act = myTrips.filter(t => !tripInfo[t.id]?.ended), arch = myTrips.filter(t => tripInfo[t.id]?.ended);
   app.innerHTML = `<div class="wrap page">
     <div class="hello"><span class="mut">嗨，${esc(myName())}</span><span class="av a0" aria-hidden="true">${first}</span></div>
     <h1>今天想記哪一趟？</h1>
     <div class="ulinks">${isAdmin ? '<a href="#admin">⚙️ 管理使用名單</a>' : ''}<button class="link" data-act="signout">登出</button></div>
     ${act.length ? act.map(card).join('') : `<div class="card" style="text-align:center"><div style="font-size:36px">🗺️</div><p style="margin:6px 0 0">${arch.length ? '目前沒有進行中的旅程' : '還沒有旅程'}</p><p class="mut" style="margin:4px 0 0;font-size:14px">按右下角開一趟新旅程，或點朋友傳給你的旅程連結</p></div>`}
-    ${arch.length ? `<details class="card"><summary><span>已結束的旅程（${arch.length}）</span>${svg('chev', 'ico chev')}</summary>${arch.map(card).join('')}</details>` : ''}
+    ${arch.length ? `<details class="card" id="archBox" ${archOpen ? 'open' : ''}><summary><span>已結束的旅程（${arch.length}）</span>${svg('chev', 'ico chev')}</summary>${arch.map(card).join('')}</details>` : ''}
     <p style="text-align:center;margin-top:20px"><button class="btn ghost sm" data-act="join">🔗 打開朋友的旅程</button></p>
   </div>
   <button class="btn fab" data-act="newTrip">＋ 新旅程</button>`;
+  // 第一次看到首頁時，第一張卡片輕輕往左晃一下，提示可以滑
+  if (act.length && !localStorage.getItem('tripsplit.swipeHint')) {
+    localStorage.setItem('tripsplit.swipeHint', '1');
+    setTimeout(() => { const s = app.querySelector('.swipe'); if (s) { s.classList.add('hint'); setTimeout(() => s.classList.remove('hint'), 1800); } }, 900);
+  }
 }
 
 function renderAdmin() {
@@ -610,8 +652,11 @@ function tabSettle(t, s, xf, done, mp, list) {
       </div></section>`; }
   const party = xf.length && !left ? `<section class="card party"><div class="big">🎉</div><h2 style="margin:8px 0 4px">全部結清了！</h2>
     <p class="mut" style="margin:0">這趟旅程的帳都算好了，下次再一起出去玩吧</p>
-    <p style="margin:12px 0 0"><button class="btn ghost sm" data-act="copySettle">${svg('copy')} 複製結算結果</button></p></section>` : '';
-  return party + mine + `
+    ${t.ended ? '' : '<p style="margin:12px 0 0"><button class="btn" data-act="endTrip">🏁 結束旅程</button></p>'}</section>` : '';
+  const ended = t.ended ? `<section class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="av lg" style="background:var(--tint3)" aria-hidden="true">🏁</span>
+    <span style="flex:1;min-width:10em"><b>這趟旅程已經結束了</b><span class="sub">${t.endedBy ? esc(t.endedBy) + ' ' : ''}${t.endedAt ? '在 ' + fmtDate(t.endedAt) + ' ' : ''}結束的，還是可以繼續記帳</span></span>
+    <button class="btn ghost sm" data-act="reopen">↩️ 移回進行中</button></section>` : '';
+  return ended + party + mine + `
     <section class="card">
       <div class="cardhead"><h2>誰要轉給誰</h2>${list.length ? `<button class="btn ghost sm" data-act="copySettle">${svg('copy')} 複製結算</button>` : ''}</div>
       ${xf.length ? xf.map(x => { const k = xkey(x), d = done.has(k); return `<div class="xrow${d ? ' done' : ''}">
@@ -706,7 +751,7 @@ function renderTrip() {
   app.innerHTML = `<div class="wrap page">
     <div class="tbar">
       <a class="iconbtn" href="#" aria-label="回到我的旅程">${svg('back')}</a>
-      <h1>${esc(t.name)}${rec?.archived ? '<span class="tag">已結束</span>' : ''}</h1>
+      <h1>${esc(t.name)}${t.ended ? '<span class="tag">已結束</span>' : ''}</h1>
       <details class="more"><summary class="iconbtn" aria-label="更多選項">⋯</summary>
         <div class="menu"><button data-act="share">👋 邀請朋友</button><button data-act="editTrip">✏️ 編輯旅程</button></div></details>
     </div>
@@ -715,7 +760,44 @@ function renderTrip() {
   <nav class="tabs" aria-label="旅程分頁"><div class="in">${tb(TABS[0])}${tb(TABS[1])}<button class="plus" data-act="newExp" aria-label="記一筆"><span aria-hidden="true">＋</span>記一筆</button>${tb(TABS[2])}</div></nav>`;
 }
 
-document.addEventListener('toggle', e => { if (e.target.id === 'delBox') delOpen = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'delBox') delOpen = e.target.open; if (e.target.id === 'archBox') archOpen = e.target.open; }, true);
+
+/* ---------- 首頁卡片往左滑 ---------- */
+let drag = null;
+const setOpen = id => { swipeOpen = id; for (const s of app.querySelectorAll('.swipe')) { const on = s.dataset.id === id; s.classList.toggle('open', on); s.querySelector('.tmore')?.setAttribute('aria-expanded', on); } };
+app.addEventListener('pointerdown', e => {
+  const sw = e.target.closest('.swipe');
+  if (!sw || e.pointerType === 'mouse' || e.target.closest('.sacts,.tmore')) return;
+  drag = { sw, x: e.clientX, y: e.clientY, base: sw.classList.contains('open') ? -sw.querySelector('.sacts').offsetWidth : 0, dx: 0, on: false };
+});
+app.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // 上下滑就交給捲動
+    drag.on = true; drag.sw.classList.add('drag');
+  }
+  const w = drag.sw.querySelector('.sacts').offsetWidth;
+  drag.dx = Math.max(-w - 24, Math.min(0, drag.base + dx));
+  drag.sw.querySelector('.trip').style.transform = `translateX(${drag.dx}px)`;
+});
+const endDrag = () => {
+  const d = drag; drag = null; if (!d?.on) return;
+  d.sw.classList.remove('drag'); d.sw.querySelector('.trip').style.transform = '';
+  setOpen(d.dx < -d.sw.querySelector('.sacts').offsetWidth / 2 ? d.sw.dataset.id : null);
+  suppressClick = Date.now();
+};
+app.addEventListener('pointerup', endDrag);
+app.addEventListener('pointercancel', endDrag);
+// 滑完不要誤觸打開旅程；有卡片滑開時，點其他地方先把它收回去
+document.addEventListener('click', e => {
+  if (Date.now() - suppressClick < 400 && e.target.closest('.swipe')) { e.preventDefault(); e.stopPropagation(); return; }
+  if (swipeOpen && !e.target.closest('.sacts,.tmore')) {
+    const inCard = e.target.closest('.swipe'); setOpen(null);
+    if (inCard) { e.preventDefault(); e.stopPropagation(); }
+  }
+}, true);
 
 function ask(text, yes = '確定', ico = '🤔') {
   return new Promise(res => {
@@ -773,7 +855,7 @@ function openTrip(edit) {
   $('#tName').value = t?.name || '';
   pRows = t ? t.people.map(p => ({ ...p })) : [{ id: 'p' + rand(8), name: '' }, { id: 'p' + rand(8), name: '' }];
   $('#tripDel').hidden = !t || !canDelTrip(); $('#tripLeave').hidden = !t; $('#tripErr').textContent = '';
-  $('#tripArch').hidden = !t; $('#tripArch').textContent = myRec()?.archived ? '移回進行中' : '標記為已結束';
+  $('#tripArch').hidden = !t; $('#tripArch').textContent = t?.ended ? '↩️ 移回進行中' : '🏁 結束旅程';
   drawPeople(); $('#tripDlg').showModal();
 }
 $('#pList').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null) pRows[i].name = e.target.value; });
@@ -801,23 +883,39 @@ $('#tripForm').addEventListener('submit', async ev => {
   location.hash = 'trip-' + id;
   setTimeout(() => { if (cur.trip) openShare(); }, 600);
 });
-$('#tripDel').onclick = async () => {
-  if (!(await ask(`確定要刪除「${cur.trip.name}」和裡面的 ${cur.exps.length} 筆支出嗎？所有朋友都會看不到這趟旅程，而且無法復原。`, '刪除旅程', '🗑️'))) return;
-  $('#tripDlg').close();
-  const id = cur.id;
-  try { await be.dCol('trips/' + id + '/photos'); await be.dCol('trips/' + id + '/expenses'); await be.dDoc('trips/' + id); await be.dDoc(`users/${me.uid}/trips/${id}`); location.hash = ''; toast('已刪除旅程'); }
-  catch (e) { fail(e); }
-};
-$('#tripLeave').onclick = async () => {
-  if (!(await ask('只會從你的「我的旅程」移除，帳目還在，朋友也還看得到。之後要再打開，點旅程連結就可以。', '移除', '👋'))) return;
-  $('#tripDlg').close(); run(be.dDoc(`users/${me.uid}/trips/${cur.id}`)); location.hash = '';
-};
-// 封存只影響自己的「我的旅程」，朋友那邊不受影響
-$('#tripArch').onclick = () => {
-  const arch = !myRec()?.archived;
-  run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { name: cur.trip.name, archived: arch }));
-  $('#tripDlg').close(); toast(arch ? '已移到「已結束的旅程」' : '已移回進行中');
-};
+/* ---------- 結束、刪除、移除旅程（旅程頁和首頁共用） ---------- */
+const tripOf = id => id === cur.id && cur.trip ? cur.trip : tripInfo[id];
+const canDelId = id => isAdmin || tripOf(id)?.ownerUid === me.uid;
+// 結束旅程存在旅程本身，所有朋友那邊都會顯示「已結束」
+function setEnded(id, on) {
+  run(be.uDoc('trips/' + id, on ? { ended: true, endedBy: myName(), endedAt: Date.now() } : { ended: false }));
+  if (tripInfo[id]) tripInfo[id] = { ...tripInfo[id], ended: on };
+}
+function endTrip(id) {
+  setEnded(id, true); swipeOpen = null;
+  if (cur.id === id) location.hash = ''; else render();
+  toast('已結束，大家那邊也會顯示', '復原', () => setEnded(id, false));
+}
+function reopenTrip(id) { setEnded(id, false); swipeOpen = null; render(); toast('已移回進行中'); }
+async function deleteTrip(id) {
+  const t = tripOf(id), n = id === cur.id ? cur.exps.length : null;
+  if (!(await ask(`確定要刪除「${t?.name || '這趟旅程'}」${n != null ? `和裡面的 ${n} 筆支出` : '和裡面所有的支出'}嗎？所有朋友都會看不到這趟旅程，而且無法復原。`, '刪除旅程', '🗑️'))) return;
+  swipeOpen = null;
+  try {
+    await be.dCol('trips/' + id + '/photos'); await be.dCol('trips/' + id + '/expenses'); await be.dDoc('trips/' + id); await be.dDoc(`users/${me.uid}/trips/${id}`);
+    if (cur.id === id) location.hash = '';
+    toast('已刪除旅程');
+  } catch (e) { fail(e); }
+}
+async function leaveTrip(id) {
+  const gone = tripOf(id) === null;
+  if (!gone && !(await ask('只會從你的首頁移除，帳目還在，朋友也還看得到。之後要再打開，點旅程連結就可以。', '移除', '👋'))) return;
+  swipeOpen = null; run(be.dDoc(`users/${me.uid}/trips/${id}`));
+  if (cur.id === id) location.hash = '';
+}
+$('#tripDel').onclick = () => { $('#tripDlg').close(); deleteTrip(cur.id); };
+$('#tripLeave').onclick = () => { $('#tripDlg').close(); leaveTrip(cur.id); };
+$('#tripArch').onclick = () => { $('#tripDlg').close(); cur.trip.ended ? reopenTrip(cur.id) : endTrip(cur.id); };
 
 /* ---------- 支出表單 ---------- */
 let expEdit = null;
@@ -976,6 +1074,13 @@ document.addEventListener('click', async ev => {
       run(be.dDoc(`trips/${cur.id}/expenses/${e.id}`));
     }
   }
+  else if (a === 'swipe') setOpen(swipeOpen === el.dataset.id ? null : el.dataset.id);
+  else if (a === 'trip-end') endTrip(el.dataset.id);
+  else if (a === 'trip-reopen') reopenTrip(el.dataset.id);
+  else if (a === 'trip-del') deleteTrip(el.dataset.id);
+  else if (a === 'trip-leave') leaveTrip(el.dataset.id);
+  else if (a === 'endTrip') endTrip(cur.id);
+  else if (a === 'reopen') reopenTrip(cur.id);
   else if (a === 'copySettle') {
     const list = cur.exps.filter(e => !e.deleted), s = summary(cur.trip, list);
     copyText(settleText(cur.trip, s, settle(s.per), new Set(cur.trip.done || [])), '已複製結算結果，可以貼到群組了');
