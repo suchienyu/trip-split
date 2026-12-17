@@ -7,224 +7,259 @@
 <meta name="description" content="跟朋友出遊的共享記帳：誰付了多少、每人該分攤多少，最後自動算出誰要轉給誰多少錢。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
 /* ================= 顏色設定（想換顏色只要改這裡） =================
-   light-dark(淺色模式的顏色, 深色模式的顏色)：手機或電腦切到深色主題時會用第二個顏色 */
+   light-dark(淺色模式的顏色, 深色模式的顏色)：手機切到深色主題時會用第二個顏色 */
 :root{color-scheme:light dark;
-  --head:light-dark(#b4cde6,#22354a);      /* 頁首底色（霧灰藍） */
-  --head-ink:light-dark(#10304a,#cfeaff);  /* 頁首文字 */
+  --bg:light-dark(#eef4fa,#1b2230);        /* 網頁底色（霧灰藍） */
+  --card:light-dark(#ffffff,#252e3f);      /* 卡片底色 */
+  --line:light-dark(#d6e4f1,#323d52);      /* 卡片框線、分隔線 */
+  --ink:light-dark(#13304a,#eef2f8);       /* 主要文字 */
+  --mut:light-dark(#6b8199,#9aa6bb);       /* 次要、說明文字 */
   --accent:#f6b1b8;                        /* 主要按鈕、選取中的選項（蜜桃粉） */
   --accent-ink:#3d0c22;                    /* 粉色按鈕上的文字 */
-  --bg:light-dark(#fff,#0d141b);           /* 網頁底色 */
-  --card:light-dark(#f1f8fd,#131d28);      /* 卡片底色 */
-  --ink:light-dark(#13243a,#e6eef7);       /* 主要文字 */
-  --mut:light-dark(#58697c,#a0b1c3);       /* 次要、說明文字 */
-  --line:light-dark(#d9e7f3,#23313f);      /* 分隔線、框線 */
-  --pos:light-dark(#1f6aa8,#8ccaf5);       /* 應收金額、勾選框 */
-  --neg:light-dark(#c2185b,#ff9ec6);       /* 應付金額、錯誤訊息、刪除按鈕 */
+  --pos:light-dark(#2f78b7,#8ccaf5);       /* 應收、要拿回來的錢（藍） */
+  --neg:light-dark(#c94a5c,#ff9eab);       /* 應付、刪除、錯誤訊息（莓紅） */
+  --tint1:light-dark(#ffe3e6,#3a2c38);     /* 粉色小標籤 */
+  --tint2:light-dark(#dcebf8,#283a52);     /* 藍色小標籤 */
+  --tint3:light-dark(#fdf0cf,#3a3628);     /* 黃色小標籤 */
 }
-/* 分類顏色在下方程式碼的 CATS 那一行（搜尋「餐飲」就找得到） */
+/* 分類的圖示和顏色在下方程式碼的 CATS 那一行（搜尋「餐飲」就找得到） */
 /* =================================================================== */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Inter Tight","Noto Sans TC",system-ui,sans-serif;font-weight:700}
-h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0}
-h2{font-size:22px;line-height:1.2;margin:0 0 14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Huninn,"Zen Maru Gothic","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,b,strong{font-weight:700}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.25;margin:0}
+h2{font-size:18px;line-height:1.3;margin:0 0 10px}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);width:100%}
 textarea{min-height:64px;resize:vertical}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-.top{background:var(--head);color:var(--head-ink);padding:28px 0 32px}
-.top a{color:var(--head-ink)}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
-.btn.danger{background:transparent;color:var(--neg);border:1px solid var(--neg)}
-.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:var(--card);color:var(--neg);border:1.5px solid currentColor}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;opacity:.85}
-.total{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end;margin-top:18px}
-.big{font-size:clamp(44px,10vw,88px);line-height:1;letter-spacing:-.02em}
-.lbl{font-size:14px;opacity:.85}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid color-mix(in srgb,currentColor 30%,transparent)}
-.stats div{padding:12px 0}.stats b{display:block;font-size:24px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.chip{border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:999px;padding:4px 12px;font-size:14px}
-main{padding:28px 0 64px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-bottom:28px}
-.card{background:var(--card);border-radius:16px;padding:22px}
-.xfer{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.xfer:last-of-type{border:0}
-.xfer .who{flex:1;font-size:18px}
-.xfer .arrow{color:var(--mut);margin:0 6px}
-.xfer .amt{font-size:22px;font-family:"Inter Tight",sans-serif;font-weight:700}
-.xfer.done .who,.xfer.done .amt{text-decoration:line-through;opacity:.5}
-.xfer label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer}
-.xfer input{width:20px;min-height:20px;height:20px;accent-color:var(--pos)}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-th{font-size:14px;color:var(--mut);font-weight:600}
-.pos{color:var(--pos);font-weight:600}.neg{color:var(--neg);font-weight:600}
-.cat{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 0}
-.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
-.track i{display:block;height:100%;border-radius:7px}
-.cat span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.fbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
-.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.day{font-size:14px;color:var(--mut);font-weight:600;margin:18px 0 4px}
-.exp{display:flex;gap:14px;width:100%;text-align:left;padding:14px 12px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;border-radius:8px}
-.exp:hover{background:var(--card)}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:7px}
-.exm{flex:1}.exm b{font-size:17px}
-.exm small,.drow small{display:block;color:var(--mut);font-size:14px}
-.exa{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
-.empty{color:var(--mut);padding:18px 0}
-details.card summary{cursor:pointer;font-weight:600;min-height:28px}
-.drow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.drow:last-child{border:0}
-.drow span{flex:1;min-width:12em}
-.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
-.trip{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;padding:22px;border:2px solid transparent}
+.link{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;min-height:36px;padding:0;font-size:14px}
+.ico{width:1.1em;height:1.1em;flex:none;vertical-align:-.15em}
+/* 頁面骨架 */
+.page{padding-top:14px;padding-bottom:110px}
+.tbar{display:flex;align-items:center;gap:10px;min-height:48px}
+.tbar h1{flex:1;font-size:20px;text-align:center;overflow-wrap:anywhere}
+.iconbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:inherit;text-decoration:none}
+.iconbtn:hover{background:var(--card)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cardhead h2{margin:0}
+.empty{color:var(--mut);padding:10px 0;margin:0}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* 頭像與分類圖示 */
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.av.sm{width:26px;height:26px;font-size:12px}
+.av.lg{width:44px;height:44px;font-size:20px}
+.a0{background:light-dark(#ffd9de,#4a2c36);color:light-dark(#8a2a3a,#ffc2cc)}
+.a1{background:light-dark(#cfe3f5,#2a4058);color:light-dark(#244a6b,#cfe3f5)}
+.a2{background:light-dark(#fdeab8,#4a4128);color:light-dark(#7a5a10,#fde3a0)}
+.a3{background:light-dark(#d6efe2,#26443a);color:light-dark(#1f5a43,#bfead3)}
+.a4{background:light-dark(#e4e0f7,#383352);color:light-dark(#463a7a,#d8d2f5)}
+.a5{background:light-dark(#ffe1cc,#4a3528);color:light-dark(#8a4316,#ffd2b3)}
+/* 列表 */
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lrow:first-of-type{border-top:0}
+.lrow .grow{flex:1}
+.lrow small,.sub{display:block;color:var(--mut);font-size:13px;line-height:1.45}
+.amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 登入／權限 */
+.center{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px}
+.bubble{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:14px}
+.center p{max-width:30em}
+.warn{background:var(--tint3);border-radius:14px;padding:12px 16px;margin:8px 0 14px;max-width:30em;font-size:15px;text-align:left}
+.emailbox{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700;word-break:break-all}
+/* 首頁 */
+.hello{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.ulinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;color:var(--mut);font-size:14px;margin-top:4px}
+.ulinks a{color:inherit;display:inline-flex;align-items:center;min-height:36px}
+.trip{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}
 .trip:hover{border-color:var(--accent)}
-.trip small{display:block;color:var(--mut);margin-top:6px}
-.joinf{display:grid;gap:12px;max-width:520px}
-.note{background:var(--accent);color:var(--accent-ink);padding:10px 0;font-size:15px}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(10,30,50,.55)}
-dialog form{padding:22px;display:grid;gap:16px}
-.f label,.fl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
-.f small,.hint{display:block;color:var(--mut);font-size:14px;margin-top:6px}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
+.trip b{font-size:17px}
+details.card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px;color:var(--mut)}
+details.card>summary::-webkit-details-marker{display:none}
+details.card[open]>summary .chev{transform:rotate(180deg)}
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:max(18px,env(safe-area-inset-bottom));z-index:4;min-height:52px;padding:0 22px;font-size:16px;box-shadow:0 6px 18px rgba(19,48,74,.22)}
+/* 旅程頁：我的帳 */
+.mine h2{font-size:20px;margin:0}
+.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mstats span{display:block;font-size:13px;color:var(--mut)}
+.mstats b{display:block;font-size:clamp(22px,6.5vw,30px);line-height:1.2;font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.xrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.xrow:first-of-type{border-top:0}
+.xrow .who{flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.xrow .arrow{color:var(--mut)}
+.xrow.done .who,.xrow.done .amt{text-decoration:line-through;opacity:.5}
+.xrow label{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer;padding-left:6px}
+.xrow input{width:20px;min-height:20px;height:20px;accent-color:var(--pos)}
+.party{position:relative;overflow:hidden;text-align:center;padding:22px 16px}
+.party::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 22%,#f6b1b8 4px,transparent 5px),radial-gradient(circle at 85% 18%,#b4cde6 4px,transparent 5px),radial-gradient(circle at 72% 78%,#fdd77a 4px,transparent 5px),radial-gradient(circle at 22% 80%,#b4cde6 3px,transparent 4px),radial-gradient(circle at 50% 8%,#fdd77a 3px,transparent 4px),radial-gradient(circle at 92% 55%,#f6b1b8 3px,transparent 4px),radial-gradient(circle at 6% 55%,#fdd77a 3px,transparent 4px);pointer-events:none}
+.party>*{position:relative}
+.party .big{font-size:40px;line-height:1}
+/* 統計 */
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.bars>.amt{min-width:7.2em;text-align:right}
+.bars small{display:block;color:var(--mut);font-size:12px;line-height:1.2}
+.bigtotal{font-size:clamp(36px,10vw,48px);line-height:1.15;font-variant-numeric:tabular-nums}
+/* 明細 */
+.search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.search .q{grid-column:1/-1}
+.filters{display:flex;gap:6px;margin:10px -16px 0;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex:none}
+.fbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.found{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;color:var(--mut);margin:10px 0 0}
+.day{font-size:14px;color:var(--mut);font-weight:700;margin:18px 0 0}
+.daycard{margin-top:6px;padding:4px 14px}
+.exp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
+.exp:first-child{border-top:0}
+.exp .grow{flex:1}
+.exp b{font-size:16px}
+.myshare{color:var(--pos);font-weight:700}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.drow span{flex:1;min-width:12em}
+/* 底部分頁列 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 84px 1fr;align-items:center;height:64px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mut);cursor:pointer;height:100%;justify-content:center}
+.tab .ico{width:24px;height:24px}
+.tab[aria-current=page]{color:var(--ink);font-weight:700}
+.tab[aria-current=page] .ico{color:var(--neg)}
+.plus{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);cursor:pointer}
+.plus span{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;margin-top:-26px;border:5px solid var(--bg)}
+/* 右上角 ⋯ 選單 */
+.more{position:relative;flex:none}
+.more summary{list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:48px;z-index:5;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px;min-width:160px;box-shadow:0 8px 24px rgba(19,48,74,.18)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer}
+.menu button:hover{background:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--tint3);vertical-align:middle;margin-left:6px}
+/* 使用名單 */
+.addf{display:grid;gap:10px}
+/* 對話框 */
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(19,48,74,.45)}
+dialog form{padding:20px;display:grid;gap:14px}
+.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);margin:-20px -20px 0;padding:16px 14px 6px 20px}
+.dh h2{margin:0;font-size:20px}
+.x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);font-size:16px;cursor:pointer}
+.f label,.fl{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.f small,.hint{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{position:relative}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
-.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);cursor:pointer}
-.seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg span{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--bg);border:1.5px solid transparent;cursor:pointer;font-size:15px}
+.seg input:checked+span{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
-.mems{border:1px solid var(--line);border-radius:12px;padding:4px 12px}
-.mem{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.mems{border:1.5px solid var(--line);border-radius:14px;padding:2px 12px}
+.mem{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line)}
 .mem:last-child{border:0}
 .mem label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
 .mem input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:var(--pos)}
 .mem .sh{color:var(--mut);font-variant-numeric:tabular-nums}
-.mem .cu{width:7.5em;text-align:right}
-.mem.all{font-weight:600}
-.sum{font-size:14px;margin-top:8px}
-.prow{display:flex;gap:8px;margin-bottom:8px}
-.prow button{flex:none;width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer}
-.stepper{display:flex;align-items:center;gap:10px}
-.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px;cursor:pointer}
-.stepper b{font-size:22px;min-width:2em;text-align:center}
-.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.mem .cu{width:7em;text-align:right}
+.mem.all{font-weight:700}
+.sum{font-size:14px;margin-top:6px}
+.prow{display:flex;gap:6px;margin-bottom:6px}
+.prow button{flex:none;width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;cursor:pointer}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:20px;cursor:pointer}
+.stepper b{font-size:22px;min-width:1.5em;text-align:center}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .acts .sp{flex:1}
-.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);margin:-22px -22px 0;padding:16px 14px 8px 22px}
-.dh h2{margin:0}
-.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:18px;cursor:pointer}
-.x:hover{background:var(--line)}
 .err{color:var(--neg);font-size:14px;min-height:1em;margin:0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px)}
-#toast.on{opacity:1;pointer-events:auto}
-#toast button{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:600;min-height:36px;padding:0 14px;cursor:pointer}
-@media(max-width:700px){.total{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table{font-size:14px}}
-.login{min-height:70vh;display:flex;align-items:center}
-.login .wrap{width:100%}
-.login p{max-width:46ch}
-.warn{background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 16px;margin:16px 0;max-width:52ch;font-size:15px}
-.user{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;margin-bottom:14px;opacity:.9}
-.user button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;min-height:32px;padding:0}
-.arow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.arow:last-child{border:0}
-.arow span{flex:1;min-width:14em}
-.arow small{display:block;color:var(--mut);font-size:14px}
-.addf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:12px}
-@media(max-width:700px){.addf{grid-template-columns:1fr}}
-label.btn{display:inline-flex;align-items:center}
-.cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.cardhead h2{margin:0}
-.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
-@media(max-width:700px){.search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search .q{grid-column:1/-1}}
-.found{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;color:var(--mut);margin:0 0 6px}
-.found button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;min-height:36px;padding:0}
-.dayrow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 0}
-.dayrow small{display:block;color:var(--mut);font-size:13px;line-height:1.2}
-.stack{display:flex;height:14px;background:var(--line);border-radius:7px;overflow:hidden}
-.stack i{display:block;height:100%}
-.dayrow>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
-.mstats b{display:block;font-size:24px}
-.mx{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:17px}
-.mx.done{text-decoration:line-through;opacity:.5}
-.mine-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.myshare{color:var(--pos);font-weight:600}
-.photo-box{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.thumb{width:96px;height:96px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;cursor:zoom-in}
+.recby{font-size:13px;color:var(--mut);margin:0}
+.photo-box{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.thumb{width:88px;height:88px;padding:0;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;cursor:zoom-in}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover}
-#photoDlg img{display:block;width:100%;height:auto;border-radius:10px}
-.tag{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink);vertical-align:middle;margin-left:10px}
+#photoDlg img{display:block;width:100%;height:auto;border-radius:12px}
+.askbox{text-align:center}
+.askbox .bubble{width:60px;height:60px;font-size:28px;margin:4px auto 0;background:var(--tint1)}
+.askbox .acts{justify-content:center}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px);z-index:10}
+#toast.on{opacity:1;pointer-events:auto}
+#toast button{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;min-height:36px;padding:0 14px;cursor:pointer}
+.note{background:var(--accent);color:var(--accent-ink);padding:8px 0;font-size:14px}
+@media(max-width:420px){.row2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="note" hidden class="note"><div class="wrap" id="noteText"></div></div>
-<div id="app"><header class="top"><div class="wrap"><h1>旅遊記帳</h1><p>載入中…</p></div></header></div>
+<div id="app"><div class="center"><div class="bubble" style="background:var(--tint1)">🧳</div><h1>旅遊記帳</h1><p class="mut">載入中…</p></div></div>
 
 <dialog id="tripDlg"><form id="tripForm" method="dialog">
-  <div class="dh"><h2 id="tripDlgT">建立新旅程</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
-  <div class="f"><label for="tName">旅程名稱</label><input id="tName" maxlength="40" placeholder="例如：花蓮三天兩夜"></div>
-  <div><span class="fl">參與人數</span>
-    <div class="stepper"><button type="button" id="pMinus" aria-label="減少一人">−</button><b id="pCount">0</b><span>人</span><button type="button" id="pPlus" aria-label="增加一人">+</button></div>
+  <div class="dh"><h2 id="tripDlgT">開一趟新旅程</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="f"><label for="tName">要去哪裡玩？</label><input id="tName" maxlength="40" placeholder="例如：台南小旅行"></div>
+  <div><span class="fl">有幾個人</span>
+    <div class="stepper"><button type="button" id="pMinus" aria-label="減少一人">−</button><b id="pCount">0</b><span>人</span><button type="button" id="pPlus" aria-label="增加一人">＋</button></div>
   </div>
-  <div><span class="fl">參與者名字</span><div id="pList"></div></div>
+  <div><span class="fl">大家的名字</span><div id="pList"></div></div>
   <p class="err" id="tripErr"></p>
-  <div class="acts"><button type="button" class="btn danger" id="tripDel" hidden>刪除旅程</button><button type="button" class="btn ghost" id="tripLeave" hidden>從我的旅程移除</button><button type="button" class="btn ghost" id="tripArch" hidden>標記為已結束</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
+  <div class="acts"><button type="button" class="btn ghost sm" id="tripArch" hidden>標記為已結束</button><button type="button" class="btn ghost sm" id="tripLeave" hidden>從我的旅程移除</button><button type="button" class="btn danger sm" id="tripDel" hidden>刪除旅程</button></div>
+  <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn" id="tripOk">出發！</button></div>
 </form></dialog>
 
 <dialog id="expDlg"><form id="expForm" method="dialog">
-  <div class="dh"><h2 id="expDlgT">新增支出</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
-  <div class="f"><label for="eTitle">支出項目</label><input id="eTitle" maxlength="60" placeholder="例如：第一天晚餐"></div>
+  <div class="dh"><h2 id="expDlgT">記一筆</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="f"><label for="eTitle">買了什麼</label><input id="eTitle" maxlength="60" placeholder="例如：牛肉湯早餐"></div>
   <div><span class="fl">分類</span><div class="seg" id="eCats"></div></div>
   <div class="row2">
-    <div class="f"><label for="eAmt">金額</label><input id="eAmt" type="number" inputmode="numeric" min="1" step="1" placeholder="0"></div>
-    <div class="f"><label for="eDate">日期</label><input id="eDate" type="date"></div>
+    <div class="f"><label for="eAmt">多少錢</label><input id="eAmt" type="number" inputmode="numeric" min="1" step="1" placeholder="0"></div>
+    <div class="f"><label for="eDate">哪一天</label><input id="eDate" type="date"></div>
   </div>
-  <div class="f"><label for="ePayer">誰付的錢</label><select id="ePayer"></select></div>
-  <div><span class="fl">分攤方式</span><div class="seg">
-    <label><input type="radio" name="mode" value="equal" checked><span>平均分</span></label>
-    <label><input type="radio" name="mode" value="custom"><span>自訂每人金額</span></label>
+  <div class="f"><label for="ePayer">誰先付的</label><select id="ePayer"></select></div>
+  <div><span class="fl">怎麼分</span><div class="seg">
+    <label><input type="radio" name="mode" value="equal" checked><span>大家平分</span></label>
+    <label><input type="radio" name="mode" value="custom"><span>各付各的</span></label>
   </div></div>
-  <div><span class="fl">誰要分攤</span><div class="mems" id="eMems"></div><div class="sum" id="eSum"></div></div>
-  <div class="f"><label for="eNote">備註（選填）</label><textarea id="eNote" maxlength="200"></textarea></div>
+  <div><span class="fl">誰要分</span><div class="mems" id="eMems"></div><div class="sum" id="eSum"></div></div>
   <div><span class="fl">收據照片（選填）</span>
     <div class="photo-box">
       <button type="button" class="thumb" id="ePhotoView" hidden aria-label="放大收據照片"><img id="ePhotoImg" alt=""></button>
-      <label class="btn ghost sm" for="ePhoto" id="ePhotoPick">拍照或選照片</label>
+      <label class="btn ghost sm" for="ePhoto" id="ePhotoPick">📷 拍照或選照片</label>
       <input id="ePhoto" type="file" accept="image/*" hidden>
       <button type="button" class="btn danger sm" id="ePhotoRm" hidden>移除照片</button>
     </div>
     <small class="hint" id="ePhotoMsg">照片會自動壓縮後再上傳。</small></div>
+  <div class="f"><label for="eNote">備註（選填）</label><textarea id="eNote" maxlength="200" placeholder="想補充什麼都可以寫"></textarea></div>
+  <p class="recby" id="eBy" hidden></p>
   <p class="err" id="expErr"></p>
-  <div class="acts"><button type="button" class="btn danger" id="expDel" hidden>刪除</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
+  <div class="acts"><button type="button" class="btn danger" id="expDel" hidden>刪除這筆</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">記下來</button></div>
 </form></dialog>
 
 <dialog id="shareDlg"><form method="dialog">
-  <div class="dh"><h2>邀請朋友一起記帳</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
-  <p style="margin:0">把連結傳給朋友。朋友要在「使用名單」裡，用 Google 帳號登入後就能一起看帳、記帳。</p>
-  <div class="f"><label for="sLink">連結</label><input id="sLink" readonly></div>
+  <div class="dh"><h2>找朋友一起記帳</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <p style="margin:0">把下面的訊息傳到群組。朋友要在使用名單上，用 Google 帳號登入就能一起看帳、記帳。</p>
+  <input id="sLink" type="hidden">
   <div class="f"><label for="sMsg">邀請訊息</label><textarea id="sMsg" readonly rows="4"></textarea>
-    <small>不在名單上的人就算拿到連結也打不開。</small></div>
-  <div class="acts"><button type="button" class="btn ghost" data-close>關閉</button><button type="button" class="btn" id="sCopy">複製邀請訊息</button></div>
+    <small>不在名單上的人，拿到連結也打不開。</small></div>
+  <div class="acts"><button type="button" class="btn ghost" data-close>關閉</button><button type="button" class="btn" id="sCopy">複製訊息</button></div>
 </form></dialog>
 
 <dialog id="joinDlg"><form id="joinForm" method="dialog">
   <div class="dh"><h2>打開朋友的旅程</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
   <div class="f"><label for="jLink">旅程連結</label><input id="jLink" placeholder="貼上朋友傳給你的連結" autocomplete="off">
-    <small>直接點朋友傳來的連結也可以，打開過的旅程會自動出現在「我的旅程」。</small></div>
+    <small>直接點朋友傳來的連結也可以，打開過的旅程會自動出現在首頁。</small></div>
   <p class="err" id="jErr"></p>
   <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn">打開</button></div>
 </form></dialog>
@@ -234,9 +269,10 @@ label.btn{display:inline-flex;align-items:center}
   <img id="photoBig" alt="收據照片">
 </form></dialog>
 
-<dialog id="askDlg"><form method="dialog">
-  <p id="askText" style="margin:0;font-size:17px"></p>
-  <div class="acts"><button class="btn ghost" value="no">取消</button><button class="btn" value="yes" id="askYes">確定</button></div>
+<dialog id="askDlg"><form method="dialog" class="askbox">
+  <div class="bubble" id="askIco">🤔</div>
+  <p id="askText" style="margin:0;font-size:17px;line-height:1.6"></p>
+  <div class="acts"><button class="btn ghost" value="no">先不要</button><button class="btn" value="yes" id="askYes">確定</button></div>
 </form></dialog>
 <div id="toast" role="status"></div>
 
@@ -244,7 +280,8 @@ label.btn{display:inline-flex;align-items:center}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
-const CATS = [['food','餐飲','#f06292'],['traffic','交通','#4fa8e0'],['stay','住宿','#7c8cf0'],['ticket','門票','#e0a100'],['shop','購物','#b45fd1'],['other','其他','#868e96']];
+// [代號, 名稱, 顏色, 圖示]：想換分類的顏色或圖示改這裡
+const CATS = [['food','餐飲','#f06292','🍜'],['traffic','交通','#4fa8e0','🚕'],['stay','住宿','#7c8cf0','🏨'],['ticket','門票','#e0a100','🎫'],['shop','購物','#b45fd1','🛍️'],['other','其他','#868e96','📦']];
 const catOf = k => CATS.find(c => c[0] === k) || CATS[5];
 const ABC = 'abcdefghijkmnpqrstuvwxyz23456789';
 const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => ABC[x % ABC.length]).join('');
@@ -301,7 +338,7 @@ function demoBackend() {
 let be = null, me = null, phase = 'loading', isAdmin = false;
 let myTrips = [], myUnsub = null, allowList = [];
 let cur = { route: null, id: null, trip: undefined, exps: [], unsub: [], saved: false };
-let filter = 'all', delOpen = false, q = '', fPayer = '', fDate = '', fMine = false;
+let tab = 'settle', filter = 'all', delOpen = false, q = '', fPayer = '', fDate = '', fMine = false;
 const resetFilters = () => { filter = 'all'; q = ''; fPayer = ''; fDate = ''; fMine = false; };
 const myRec = () => myTrips.find(x => x.id === cur.id);
 const myPid = () => { const p = myRec()?.me; return p && (cur.trip?.people || []).some(x => x.id === p) ? p : null; };
@@ -402,7 +439,7 @@ function openRoute() {
   if (cur.route === r) return render();
   cur.unsub.forEach(f => f());
   cur = { route: r, id: null, trip: undefined, exps: [], unsub: [], saved: false };
-  resetFilters(); delOpen = false;
+  resetFilters(); delOpen = false; tab = 'settle';
   if (r.startsWith('trip:')) {
     const id = cur.id = r.slice(5);
     const gone = e => { console.error(e); cur.trip = null; render(); };
@@ -433,81 +470,109 @@ function render() {
   if (fid) { const n = document.getElementById(fid); if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (sel) try { n.setSelectionRange(...sel); } catch {} } }
 }
 function draw() {
-  if (phase === 'loading') { app.innerHTML = `<header class="top login"><div class="wrap"><h1>旅遊記帳</h1><p>載入中…</p></div></header>`; return; }
+  if (phase === 'loading') { app.innerHTML = `<div class="center"><div class="bubble" style="background:var(--tint1)">🧳</div><h1>旅遊記帳</h1><p class="mut">載入中…</p></div>`; return; }
   if (phase === 'out') return renderLogin();
   if (phase === 'denied') return renderDenied();
   if (phase === 'error') return;
   if (cur.route === 'admin' && isAdmin) return renderAdmin();
   if (!cur.id) return renderHome();
-  if (cur.trip === undefined) { app.innerHTML = `<header class="top"><div class="wrap"><a class="back" href="#">← 我的旅程</a><h1>載入中…</h1></div></header>`; return; }
+  if (cur.trip === undefined) { app.innerHTML = `<div class="center"><div class="bubble" style="background:var(--tint2)">🧳</div><p class="mut">旅程載入中…</p></div>`; return; }
   if (cur.trip === null) return renderGone();
   renderTrip();
 }
 
+/* ---------- 小圖示、頭像 ---------- */
+const ICONS = {
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  settle: '<path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/>',
+  stats: '<path d="M10 3.2A9 9 0 1 0 20.8 14H10z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  chev: '<path d="M6 9l6 6 6-6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+};
+const svg = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+// 頭像：名字第一個字；跟別人撞字時改用最後一個字
+function avOf(t, id, size = '') {
+  const ps = t.people || [], i = ps.findIndex(p => p.id === id), name = ps[i]?.name || '?';
+  let ch = [...name][0] || '?';
+  if (ps.some(p => p.id !== id && [...p.name][0] === ch)) ch = [...name].at(-1);
+  return `<span class="av ${size} a${(i < 0 ? 5 : i) % 6}" aria-hidden="true">${esc(ch)}</span>`;
+}
+const catIco = (k, size = '') => { const c = catOf(k); return `<span class="av ${size}" style="background:${c[2]}26" aria-hidden="true">${c[3]}</span>`; };
+const TRIP_ICO = ['📍', '🏖️', '⛰️', '🍜', '✈️', '🚗', '🏯', '🎡'];
+const hashOf = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
 function renderLogin() {
-  app.innerHTML = `
-  <header class="top login"><div class="wrap">
+  app.innerHTML = `<div class="center">
+    <div class="bubble" style="background:var(--tint1)">🧳</div>
     <h1>旅遊記帳</h1>
-    <p>這是私人的記帳網頁，只有受邀的朋友可以使用。請用 Google 帳號登入。</p>
+    <p class="mut">跟朋友出去玩，誰付了多少<br>交給我們來算</p>
     ${inApp ? '<div class="warn">你現在是在 LINE 或其他 App 的內建瀏覽器裡，Google 不允許在這裡登入。請點右上角的選單，選擇「用預設瀏覽器開啟」（或 Safari、Chrome）。</div>' : ''}
-    <button class="btn" data-act="signin">用 Google 帳號登入</button>
+    <button class="btn" data-act="signin" style="margin-top:8px">用 Google 帳號登入</button>
     <p class="err" id="loginErr" style="margin-top:12px"></p>
-  </div></header>`;
+    <p class="mut" style="font-size:14px">這是私人記帳本，只有受邀的朋友能用</p>
+  </div>`;
 }
 
 function renderDenied() {
-  app.innerHTML = `
-  <header class="top login"><div class="wrap">
-    <h1>還沒有使用權限</h1>
-    <p>你登入的帳號是：<b>${esc(me.email)}</b></p>
-    <p>這個帳號還不在使用名單上。請把上面的 Email 傳給邀請你的朋友，等他把你加入名單後，再按「重新檢查」。</p>
-    <div class="btns" style="margin-top:16px"><button class="btn" data-act="recheck">重新檢查</button><button class="btn ghost" data-act="signout">換一個帳號登入</button></div>
-  </div></header>`;
+  app.innerHTML = `<div class="center">
+    <div class="bubble" style="background:var(--tint3)">🔒</div>
+    <h1>還差一步就能使用</h1>
+    <p class="mut" style="margin-bottom:6px">你登入的帳號是</p>
+    <div class="emailbox">${esc(me.email)}</div>
+    <p class="mut">把這個 Email 傳給邀請你的朋友，<br>等他把你加入名單後，再按「重新檢查」。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" data-act="recheck">重新檢查</button><button class="btn ghost" data-act="signout">換個帳號</button></div>
+  </div>`;
 }
 
-const userBar = () => `<div class="user"><span>${esc(myName())}${me.email && me.displayName ? '（' + esc(me.email) + '）' : ''}</span>${isAdmin ? '<a href="#admin">管理使用名單</a>' : ''}<button data-act="signout">登出</button></div>`;
-
 function renderHome() {
-  const card = t => `<a class="trip" href="#trip-${esc(t.id)}"><b style="font-size:19px">${esc(t.name || '未命名旅程')}</b></a>`;
+  const first = esc(me.displayName ? [...me.displayName.trim()][0] : '我');
+  const card = t => {
+    const h = hashOf(t.id), sub = t.n ? `${t.n} 人・${t.total ? money(t.total) : '還沒有支出'}` : '點進去看看';
+    return `<a class="trip" href="#trip-${esc(t.id)}"><span class="av lg" style="background:var(--tint${h % 3 + 1})" aria-hidden="true">${TRIP_ICO[h % TRIP_ICO.length]}</span>
+      <span style="flex:1"><b>${esc(t.name || '未命名旅程')}</b><span class="sub">${sub}</span></span></a>`;
+  };
   const act = myTrips.filter(t => !t.archived), arch = myTrips.filter(t => t.archived);
-  app.innerHTML = `
-  <header class="top"><div class="wrap">
-    ${userBar()}
-    <div class="bar"><h1>旅遊記帳</h1><div class="btns"><button class="btn ghost" data-act="join">打開朋友的旅程</button><button class="btn" data-act="newTrip">＋ 建立新旅程</button></div></div>
-  </div></header>
-  <main><div class="wrap">
-    <h2>我的旅程</h2>
-    ${act.length ? `<div class="trips">${act.map(card).join('')}</div>`
-      : `<p class="empty">${arch.length ? '目前沒有進行中的旅程。' : '還沒有旅程。建立一趟新旅程，或點朋友傳給你的旅程連結。'}</p>`}
-    ${arch.length ? `<details class="card" style="margin-top:28px"><summary>已結束的旅程（${arch.length}）</summary><div class="trips" style="margin-top:16px">${arch.map(card).join('')}</div></details>` : ''}
-  </div></main>`;
+  app.innerHTML = `<div class="wrap page">
+    <div class="hello"><span class="mut">嗨，${esc(myName())}</span><span class="av a0" aria-hidden="true">${first}</span></div>
+    <h1>今天想記哪一趟？</h1>
+    <div class="ulinks">${isAdmin ? '<a href="#admin">⚙️ 管理使用名單</a>' : ''}<button class="link" data-act="signout">登出</button></div>
+    ${act.length ? act.map(card).join('') : `<div class="card" style="text-align:center"><div style="font-size:36px">🗺️</div><p style="margin:6px 0 0">${arch.length ? '目前沒有進行中的旅程' : '還沒有旅程'}</p><p class="mut" style="margin:4px 0 0;font-size:14px">按右下角開一趟新旅程，或點朋友傳給你的旅程連結</p></div>`}
+    ${arch.length ? `<details class="card"><summary><span>已結束的旅程（${arch.length}）</span>${svg('chev', 'ico chev')}</summary>${arch.map(card).join('')}</details>` : ''}
+    <p style="text-align:center;margin-top:20px"><button class="btn ghost sm" data-act="join">🔗 打開朋友的旅程</button></p>
+  </div>
+  <button class="btn fab" data-act="newTrip">＋ 新旅程</button>`;
 }
 
 function renderAdmin() {
-  app.innerHTML = `
-  <header class="top"><div class="wrap">
-    <a class="back" href="#">← 我的旅程</a>
-    <h1 style="margin-top:10px">使用名單</h1>
-    <p style="margin:12px 0 0;max-width:60ch">名單上的 Google 帳號才能登入使用。你是管理者，不用把自己加進來。移除後，對方就算有旅程連結也打不開。</p>
-  </div></header>
-  <main><div class="wrap"><section class="card" style="max-width:820px">
-    <form id="allowForm" class="addf" novalidate>
-      <div class="f"><label for="aEmail">朋友的 Gmail</label><input id="aEmail" type="email" placeholder="例如 friend@gmail.com" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-      <div class="f"><label for="aNote">備註（選填）</label><input id="aNote" maxlength="30" placeholder="例如：小明"></div>
-      <button class="btn">加入名單</button>
-    </form>
-    <p class="err" id="aErr"></p>
-    <h2 style="margin-top:18px">已加入 ${allowList.length} 人</h2>
-    ${allowList.length ? allowList.map(a => `<div class="arow"><span><b>${esc(a.note || a.id)}</b><small>${esc(a.id)}${a.addedAt ? '・' + fmtDate(a.addedAt) + ' 加入' : ''}</small></span><button class="btn danger sm" data-act="unallow" data-id="${esc(a.id)}">移除</button></div>`).join('')
+  app.innerHTML = `<div class="wrap page">
+    <div class="tbar"><a class="iconbtn" href="#" aria-label="回首頁">${svg('back')}</a><h1>使用名單</h1><span style="width:44px"></span></div>
+    <p class="mut" style="margin:6px 0 0;font-size:15px">名單上的 Google 帳號才能登入使用。你是管理者，不用把自己加進來。移除後，對方就算有旅程連結也打不開。</p>
+    <section class="card">
+      <form id="allowForm" class="addf" novalidate>
+        <div class="f"><label for="aEmail">朋友的 Gmail</label><input id="aEmail" type="email" placeholder="例如 friend@gmail.com" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="f"><label for="aNote">備註（選填）</label><input id="aNote" maxlength="30" placeholder="例如：小明"></div>
+        <div style="text-align:right"><button class="btn">加入名單</button></div>
+      </form>
+      <p class="err" id="aErr"></p>
+    </section>
+    <h2 style="margin:22px 0 0">已經加入 ${allowList.length} 人</h2>
+    <section class="card">
+    ${allowList.length ? allowList.map((a, i) => `<div class="lrow"><span class="av a${(i + 1) % 6}" aria-hidden="true">${esc([...(a.note || a.id)][0].toUpperCase())}</span><span class="grow"><b>${esc(a.note || a.id)}</b><small>${esc(a.id)}${a.addedAt ? '・' + fmtDate(a.addedAt) + ' 加入' : ''}</small></span><button class="btn danger sm" data-act="unallow" data-id="${esc(a.id)}">移除</button></div>`).join('')
       : '<p class="empty">名單還是空的。把朋友的 Gmail 加進來，他們就能登入使用。</p>'}
-  </section></div></main>`;
+    </section>
+  </div>`;
 }
 
 function renderGone() {
-  app.innerHTML = `
-  <header class="top"><div class="wrap"><a class="back" href="#">← 我的旅程</a><h1 style="margin-top:10px">打不開這趟旅程</h1>
-    <p style="margin:12px 0 0">連結可能不完整，或這趟旅程已經被刪除了。</p></div></header>
-  <main><div class="wrap"><button class="btn" data-act="forget">從我的旅程移除</button></div></main>`;
+  app.innerHTML = `<div class="center">
+    <div class="bubble" style="background:var(--tint2)">🧭</div>
+    <h1>找不到這趟旅程</h1>
+    <p class="mut">連結可能不完整，或這趟旅程已經被刪除了。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn ghost" href="#">回首頁</a><button class="btn" data-act="forget">從我的旅程移除</button></div>
+  </div>`;
 }
 
 const WD = '日一二三四五六';
@@ -526,55 +591,46 @@ function settleText(t, s, xf, done) {
   return L.join('\n');
 }
 
-function mineCard(t, s, xf, done, mp) {
+/* ----- 結算分頁 ----- */
+function tabSettle(t, s, xf, done, mp, list) {
   const people = t.people || [];
-  if (!mp) return `<section class="card" style="margin-bottom:28px"><h2>我的帳</h2>
-    <p style="margin:0">你是這趟旅程的哪一位？選了之後，這裡會直接顯示你付了多少、要轉給誰。</p>
-    <div class="mine-pick">${people.map(p => `<button class="fbtn" data-act="iam" data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div></section>`;
-  const v = s.per[mp], n = v.paid - v.owe;
-  const out = xf.filter(x => x.from === mp), inn = xf.filter(x => x.to === mp);
-  const rows = [...out.map(x => ({ x, txt: `我要轉給 <b>${esc(nameOf(t, x.to))}</b>` })), ...inn.map(x => ({ x, txt: `<b>${esc(nameOf(t, x.from))}</b> 要轉給我` }))];
-  return `<section class="card" style="margin-bottom:28px">
-    <div class="cardhead"><h2>我的帳（${esc(nameOf(t, mp))}）</h2><button class="btn ghost sm" data-act="iam" data-p="">不是我，換人</button></div>
-    <div class="mstats">
-      <div><span class="lbl">我已付</span><b class="num">${money(v.paid)}</b></div>
-      <div><span class="lbl">我應分攤</span><b class="num">${money(v.owe)}</b></div>
-      <div><span class="lbl">${n > 0 ? '我應收' : n < 0 ? '我應付' : '差額'}</span><b class="num ${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n ? money(Math.abs(n)) : '打平'}</b></div>
-    </div>
-    ${rows.length ? rows.map(({ x, txt }) => `<div class="mx${done.has(xkey(x)) ? ' done' : ''}"><span>${txt}</span><b class="num">${money(x.amt)}${done.has(xkey(x)) ? '　已轉' : ''}</b></div>`).join('')
-      : `<p class="empty" style="padding:6px 0 0">${cur.exps.some(e => !e.deleted) ? '你不用轉帳，也不用收錢。' : '新增支出後，這裡會顯示你要轉給誰。'}</p>`}
-  </section>`;
-}
-
-function dailyCard(list) {
-  const by = {};
-  for (const e of list) { const k = e.date || ''; const d = by[k] ||= { total: 0, n: 0, cats: {} }; const a = Math.round(e.amount || 0); d.total += a; d.n++; d.cats[e.cat] = (d.cats[e.cat] || 0) + a; }
-  const keys = Object.keys(by).sort((a, b) => (a || '9').localeCompare(b || '9'));
-  if (!keys.length) return `<section class="card"><h2>每日花費</h2><p class="empty">還沒有支出。</p></section>`;
-  const max = Math.max(1, ...keys.map(k => by[k].total)), first = ymd(keys.find(Boolean));
-  const dated = keys.filter(Boolean), total = dated.reduce((a, k) => a + by[k].total, 0);
-  const peak = dated.length ? dated.reduce((a, k) => by[k].total > by[a].total ? k : a) : null;
-  return `<section class="card"><h2>每日花費</h2>
-    ${keys.map(k => { const d = by[k], dd = ymd(k), nth = dd && first ? Math.round((dd - first) / 864e5) + 1 : null;
-      return `<div class="dayrow"><span>${dayLabel(k)}<small>${nth ? '第 ' + nth + ' 天・' : ''}${d.n} 筆</small></span>
-        <div class="stack" title="${CATS.filter(c => d.cats[c[0]]).map(c => c[1] + ' ' + money(d.cats[c[0]])).join('、')}">${CATS.filter(c => d.cats[c[0]]).map(c => `<i style="width:${(d.cats[c[0]] / max * 100).toFixed(2)}%;background:${c[2]}"></i>`).join('')}</div>
-        <span>${money(d.total)}</span></div>`; }).join('')}
-    ${dated.length ? `<p class="lbl" style="color:var(--mut);margin:10px 0 0">共 ${dated.length} 天有花費，平均每天 ${money(total / dated.length)}${dated.length > 1 ? `，花最多的是 ${dayLabel(peak)} ${money(by[peak].total)}` : ''}。顏色代表分類。</p>` : ''}
-  </section>`;
-}
-
-function renderTrip() {
-  const t = cur.trip, people = t.people || [];
-  const list = cur.exps.filter(e => !e.deleted);
-  const gone = cur.exps.filter(e => e.deleted).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
-  const s = summary(t, list);
-  const xf = settle(s.per), done = new Set(t.done || []);
   const left = xf.filter(x => !done.has(xkey(x))).length;
-  const avg = people.length ? s.total / people.length : 0;
-  const catRows = CATS.filter(c => s.cats[c[0]]).sort((a, b) => s.cats[b[0]] - s.cats[a[0]]);
-  const maxCat = Math.max(1, ...catRows.map(c => s.cats[c[0]]));
-  const mp = myPid(), kw = q.trim().toLowerCase();
-  if (!mp) fMine = false;
+  let mine;
+  if (!mp) mine = `<section class="card mine"><h2>我的帳</h2>
+    <p style="margin:6px 0 0">你是這趟旅程的哪一位？</p>
+    <div class="pick">${people.map(p => `<button class="fbtn" data-act="iam" data-p="${esc(p.id)}" style="display:inline-flex;align-items:center;gap:6px;padding-left:6px">${avOf(t, p.id, 'sm')}${esc(p.name)}</button>`).join('')}</div>
+    <p class="mut" style="margin:8px 0 0;font-size:14px">選了之後，這裡會顯示你付了多少、要分攤多少。</p></section>`;
+  else { const v = s.per[mp], n = v.paid - v.owe;
+    mine = `<section class="card mine">
+      <div class="cardhead"><h2>我的帳（${esc(nameOf(t, mp))}）</h2><button class="btn ghost sm" data-act="iam" data-p="">不是我，換人</button></div>
+      <div class="mstats">
+        <div><span>我已付</span><b>${money(v.paid)}</b></div>
+        <div><span>我應分攤</span><b>${money(v.owe)}</b></div>
+        <div><span>${n > 0 ? '我應收' : n < 0 ? '我應付' : '差額'}</span><b class="${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n ? money(Math.abs(n)) : '打平'}</b></div>
+      </div></section>`; }
+  const party = xf.length && !left ? `<section class="card party"><div class="big">🎉</div><h2 style="margin:8px 0 4px">全部結清了！</h2>
+    <p class="mut" style="margin:0">這趟旅程的帳都算好了，下次再一起出去玩吧</p>
+    <p style="margin:12px 0 0"><button class="btn ghost sm" data-act="copySettle">${svg('copy')} 複製結算結果</button></p></section>` : '';
+  return party + mine + `
+    <section class="card">
+      <div class="cardhead"><h2>誰要轉給誰</h2>${list.length ? `<button class="btn ghost sm" data-act="copySettle">${svg('copy')} 複製結算</button>` : ''}</div>
+      ${xf.length ? xf.map(x => { const k = xkey(x), d = done.has(k); return `<div class="xrow${d ? ' done' : ''}">
+          <div class="who">${avOf(t, x.from, 'sm')}<b>${esc(nameOf(t, x.from))}</b><span class="arrow">${svg('arrow')}</span>${avOf(t, x.to, 'sm')}<b>${esc(nameOf(t, x.to))}</b></div>
+          <span class="amt">${money(x.amt)}</span>
+          <label><input type="checkbox" data-act="done" data-k="${esc(k)}" ${d ? 'checked' : ''}>已轉</label></div>`; }).join('')
+        + `<p class="mut" style="margin:6px 0 0;font-size:14px">${left ? `還有 ${left} 筆沒轉` : '全部都轉完了'}</p>`
+        : `<p class="empty">${list.length ? '大家剛好打平，不用互相轉帳。' : '記下第一筆花費後，這裡會算出誰要轉給誰。'}</p>`}
+    </section>
+    <section class="card">
+      <h2>每個人的帳</h2>
+      ${people.map(p => { const v = s.per[p.id], n = v.paid - v.owe; return `<div class="lrow">${avOf(t, p.id)}<span class="grow"><b>${esc(p.name)}${p.id === mp ? '（你）' : ''}</b><small>先墊 ${money(v.paid)}・分攤 ${money(v.owe)}</small></span><span class="amt ${n > 0 ? 'pos' : n < 0 ? 'neg' : 'mut'}">${n > 0 ? '+' + money(n).slice(1) : n < 0 ? '−' + money(-n).slice(1) : '打平'}</span></div>`; }).join('')}
+      <p class="mut" style="margin:6px 0 0;font-size:13px">藍色 + 是要拿回來的錢，紅色 − 是要轉出去的錢。</p>
+    </section>`;
+}
+
+/* ----- 明細分頁 ----- */
+function tabList(t, list, gone, mp) {
+  const people = t.people || [], kw = q.trim().toLowerCase();
   const dates = [...new Set(list.map(e => e.date || ''))].sort().reverse();
   if (fDate && !dates.includes(fDate)) fDate = '';
   const shown = list.filter(e => (filter === 'all' || e.cat === filter) && (!fPayer || e.payer === fPayer) && (!fDate || (e.date || '') === fDate)
@@ -582,83 +638,88 @@ function renderTrip() {
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
   const filtered = filter !== 'all' || fPayer || fDate || fMine || kw;
   const days = []; for (const e of shown) { const d = days.at(-1); if (d && d.date === e.date) d.items.push(e); else days.push({ date: e.date, items: [e] }); }
-
-  app.innerHTML = `
-  <header class="top"><div class="wrap">
-    <div class="bar"><a class="back" href="#">← 我的旅程</a>
-      <div class="btns"><button class="btn ghost" data-act="share">邀請朋友</button><button class="btn ghost" data-act="editTrip">編輯旅程</button><button class="btn" data-act="newExp">＋ 新增支出</button></div></div>
-    <h1 style="margin-top:10px">${esc(t.name)}${myRec()?.archived ? '<span class="tag">已結束</span>' : ''}</h1>
-    <div class="total">
-      <div><div class="lbl">這趟旅程總共花費</div><div class="big num">${money(s.total)}</div></div>
-      <div class="stats">
-        <div><span class="lbl">參與人數</span><b class="num">${people.length} 人</b></div>
-        <div><span class="lbl">平均每人</span><b class="num">${money(avg)}</b></div>
-        <div><span class="lbl">支出筆數</span><b class="num">${list.length} 筆</b></div>
-      </div>
+  return `
+    ${list.length ? `<div class="search">
+      <input class="q" id="q" type="search" placeholder="🔍 找找看…" value="${esc(q)}" aria-label="搜尋項目或備註" autocomplete="off">
+      <select id="fPayer" aria-label="依付款人篩選"><option value="">所有付款人</option>${people.map(p => `<option value="${esc(p.id)}" ${fPayer === p.id ? 'selected' : ''}>${esc(p.name)} 付的</option>`).join('')}</select>
+      <select id="fDate" aria-label="依日期篩選"><option value="">所有日期</option>${dates.map(d => `<option value="${esc(d)}" ${fDate === d ? 'selected' : ''}>${dayLabel(d)}</option>`).join('')}</select>
     </div>
-    <div class="chips">${people.map(p => `<span class="chip">${esc(p.name)}${p.id === mp ? '（我）' : ''}</span>`).join('')}</div>
-  </div></header>
-  <main><div class="wrap">
-    ${mineCard(t, s, xf, done, mp)}
-    <div class="grid">
-      <section class="card">
-        <div class="cardhead"><h2>誰要轉給誰</h2>${list.length ? '<button class="btn ghost sm" data-act="copySettle">複製結算結果</button>' : ''}</div>
-        ${xf.length ? xf.map(x => { const k = xkey(x), d = done.has(k); return `
-          <div class="xfer${d ? ' done' : ''}">
-            <div class="who"><b>${esc(nameOf(t, x.from))}</b><span class="arrow">轉給 →</span><b>${esc(nameOf(t, x.to))}</b></div>
-            <div class="amt">${money(x.amt)}</div>
-            <label><input type="checkbox" data-act="done" data-k="${esc(k)}" ${d ? 'checked' : ''}>已轉</label>
-          </div>`; }).join('') + `<p class="lbl" style="margin:10px 0 0;color:var(--mut)">${left ? `還有 ${left} 筆未轉帳` : '全部都轉完了'}</p>`
-          : `<p class="empty">${list.length ? '大家都打平了，不用互相轉帳。' : '新增支出後，這裡會顯示誰要轉給誰多少錢。'}</p>`}
-      </section>
-      <section class="card">
-        <h2>每個人的帳</h2>
-        <table><thead><tr><th>名字</th><th>已付</th><th>應分攤</th><th>差額</th></tr></thead><tbody>
-        ${people.map(p => { const v = s.per[p.id], n = v.paid - v.owe; return `<tr><td>${esc(p.name)}${p.id === mp ? '（我）' : ''}</td><td>${money(v.paid)}</td><td>${money(v.owe)}</td><td class="${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n > 0 ? '應收 ' + money(n) : n < 0 ? '應付 ' + money(-n) : '打平'}</td></tr>`; }).join('')}
-        </tbody></table>
-        <p class="lbl" style="color:var(--mut);margin:10px 0 0">差額 = 已付 − 應分攤。應收的人會收到錢，應付的人要轉出去。</p>
-      </section>
-    </div>
-    <div class="grid">
-      <section class="card">
-        <h2>各分類花費</h2>
-        ${catRows.length ? catRows.map(c => `<div class="cat"><span>${c[1]}</span><div class="track"><i style="width:${(s.cats[c[0]] / maxCat * 100).toFixed(1)}%;background:${c[2]}"></i></div><span>${money(s.cats[c[0]])}</span></div>`).join('') : '<p class="empty">還沒有支出。</p>'}
-      </section>
-      ${dailyCard(list)}
-    </div>
-    <section>
-      <h2>支出明細</h2>
-      ${list.length ? `<div class="search">
-        <input class="q" id="q" type="search" placeholder="搜尋項目或備註" value="${esc(q)}" aria-label="搜尋支出" autocomplete="off">
-        <select id="fPayer" aria-label="依付款人篩選"><option value="">所有付款人</option>${people.map(p => `<option value="${esc(p.id)}" ${fPayer === p.id ? 'selected' : ''}>${esc(p.name)} 付的</option>`).join('')}</select>
-        <select id="fDate" aria-label="依日期篩選"><option value="">所有日期</option>${dates.map(d => `<option value="${esc(d)}" ${fDate === d ? 'selected' : ''}>${dayLabel(d)}</option>`).join('')}</select>
-      </div>
-      <div class="filters">${[['all', '全部'], ...CATS.map(c => [c[0], c[1]])].map(([k, l]) => `<button class="fbtn" data-act="filter" data-k="${k}" aria-pressed="${filter === k}">${l}</button>`).join('')}${mp ? `<button class="fbtn" data-act="mine" aria-pressed="${fMine}">只看跟我有關</button>` : ''}</div>
-      ${filtered ? `<p class="found"><span>找到 ${shown.length} 筆，共 ${money(shown.reduce((a, e) => a + Math.round(e.amount || 0), 0))}${fMine ? `，我分攤 ${money(shown.reduce((a, e) => a + (sharesOf(e)[mp] || 0), 0))}` : ''}</span><button data-act="clearF">清除篩選</button></p>` : ''}` : ''}
-      ${days.length ? days.map(d => `<div class="day">${dayLabel(d.date)}・${money(d.items.reduce((a, e) => a + Math.round(e.amount || 0), 0))}</div>` + d.items.map(e => {
-        const c = catOf(e.cat), sh = sharesOf(e);
-        return `<button class="exp" data-act="editExp" data-id="${esc(e.id)}">
-          <span class="dot" style="background:${c[2]}"></span>
-          <span class="exm"><b>${esc(e.title)}</b>
-            <small>${c[1]}・${esc(nameOf(t, e.payer))} 付・${e.mode === 'custom' ? '自訂金額' : '平均分'} ${Object.keys(sh).length} 人${mp && sh[mp] != null ? `・<span class="myshare">我分攤 ${money(sh[mp])}</span>` : ''}</small>
-            <small>${Object.entries(sh).map(([p, v]) => esc(nameOf(t, p)) + ' ' + money(v)).join('、')}</small>
-            ${e.note ? `<small>備註：${esc(e.note)}</small>` : ''}
-            ${e.photo ? '<small>📎 有收據照片</small>' : ''}
-            ${e.by ? `<small>${esc(e.by)} 記錄${e.editedBy && e.editedBy !== e.by ? '，' + esc(e.editedBy) + ' 修改過' : ''}</small>` : ''}</span>
-          <span class="exa">${money(e.amount)}</span></button>`; }).join('')).join('')
-        : `<p class="empty">${list.length ? '沒有符合條件的支出。' : '還沒有支出，按「新增支出」記下第一筆。'}</p>`}
-    </section>
-    ${gone.length ? `<details class="card" id="delBox" style="margin-top:28px" ${delOpen ? 'open' : ''}><summary>最近刪除（${gone.length}）</summary>
-      ${gone.map(e => `<div class="drow"><span><b>${esc(e.title)}</b><small>${money(e.amount)}・${esc(nameOf(t, e.payer))} 付・${esc(e.date || '')}${e.deletedBy ? '・' + esc(e.deletedBy) + ' 刪除' : ''}</small></span>
-        <button class="btn ghost sm" data-act="restore" data-id="${esc(e.id)}">復原</button><button class="btn danger sm" data-act="purge" data-id="${esc(e.id)}">永久刪除</button></div>`).join('')}
-    </details>` : ''}
-  </div></main>`;
+    <div class="filters">${[['all', '全部', ''], ...CATS.map(c => [c[0], c[1], c[3] + ' '])].map(([k, l, ic]) => `<button class="fbtn" data-act="filter" data-k="${k}" aria-pressed="${filter === k}">${ic}${l}</button>`).join('')}${mp ? `<button class="fbtn" data-act="mine" aria-pressed="${fMine}">只看我的</button>` : ''}</div>
+    ${filtered ? `<p class="found"><span>找到 ${shown.length} 筆，共 ${money(shown.reduce((a, e) => a + Math.round(e.amount || 0), 0))}${fMine ? `，你分攤 ${money(shown.reduce((a, e) => a + (sharesOf(e)[mp] || 0), 0))}` : ''}</span><button class="link" data-act="clearF">清除篩選</button></p>` : ''}` : ''}
+    ${days.length ? days.map(d => `<p class="day">${dayLabel(d.date)}・${money(d.items.reduce((a, e) => a + Math.round(e.amount || 0), 0))}</p><div class="card daycard">` + d.items.map(e => {
+      const sh = sharesOf(e), n = Object.keys(sh).length;
+      return `<button class="exp" data-act="editExp" data-id="${esc(e.id)}">${catIco(e.cat)}
+        <span class="grow"><b>${esc(e.title)}</b>${e.photo ? ' <span aria-label="有收據照片">📎</span>' : ''}
+          <span class="sub">${esc(nameOf(t, e.payer))} 付・${e.mode === 'custom' ? '各付各的' : '平分'} ${n} 人${mp && sh[mp] != null ? `・<span class="myshare">你分 ${money(sh[mp])}</span>` : ''}</span>
+          ${e.note ? `<span class="sub">💬 ${esc(e.note)}</span>` : ''}</span>
+        <span class="amt">${money(e.amount)}</span></button>`; }).join('') + '</div>').join('')
+      : `<div class="card" style="text-align:center"><div style="font-size:36px">${list.length ? '🔍' : '📝'}</div><p style="margin:6px 0 0">${list.length ? '沒有符合條件的花費' : '還沒有任何花費'}</p>${list.length ? '' : '<p class="mut" style="margin:4px 0 0;font-size:14px">按下面的「＋」記下第一筆</p>'}</div>`}
+    ${gone.length ? `<details class="card" id="delBox" ${delOpen ? 'open' : ''}><summary><span>🗑️ 最近刪除（${gone.length}）</span>${svg('chev', 'ico chev')}</summary>
+      ${gone.map(e => `<div class="drow"><span><b>${esc(e.title)}</b><small class="sub">${money(e.amount)}・${esc(nameOf(t, e.payer))} 付・${esc(e.date || '')}${e.deletedBy ? '・' + esc(e.deletedBy) + ' 刪除' : ''}</small></span>
+        <button class="btn ghost sm" data-act="restore" data-id="${esc(e.id)}">救回來</button><button class="btn danger sm" data-act="purge" data-id="${esc(e.id)}">永久刪除</button></div>`).join('')}
+    </details>` : ''}`;
 }
+
+/* ----- 統計分頁 ----- */
+function tabStats(t, s, list) {
+  const people = t.people || [];
+  const catRows = CATS.filter(c => s.cats[c[0]]).sort((a, b) => s.cats[b[0]] - s.cats[a[0]]);
+  const maxCat = Math.max(1, ...catRows.map(c => s.cats[c[0]]));
+  const by = {};
+  for (const e of list) { const k = e.date || ''; const d = by[k] ||= { total: 0, n: 0, cats: {} }; const a = Math.round(e.amount || 0); d.total += a; d.n++; d.cats[e.cat] = (d.cats[e.cat] || 0) + a; }
+  const keys = Object.keys(by).sort((a, b) => (a || '9').localeCompare(b || '9'));
+  const max = Math.max(1, ...keys.map(k => by[k].total)), first = ymd(keys.find(Boolean));
+  const dated = keys.filter(Boolean), dTotal = dated.reduce((a, k) => a + by[k].total, 0);
+  const peak = dated.length ? dated.reduce((a, k) => by[k].total > by[a].total ? k : a) : null;
+  return `
+    <section class="card" style="text-align:center">
+      <span class="mut">這趟旅程總共花了</span>
+      <div class="bigtotal"><b>${money(s.total)}</b></div>
+      <div class="pills" style="justify-content:center"><span class="pill" style="background:var(--tint2)">${people.length} 人</span><span class="pill" style="background:var(--tint3)">每人 ${money(people.length ? s.total / people.length : 0)}</span><span class="pill" style="background:var(--tint1)">${list.length} 筆</span></div>
+    </section>
+    <section class="card">
+      <h2>花在哪裡</h2>
+      ${catRows.length ? catRows.map(c => `<div class="bars">${catIco(c[0], 'sm')}<div class="track" title="${c[1]}"><i style="width:${(s.cats[c[0]] / maxCat * 100).toFixed(1)}%;background:${c[2]}"></i></div><span class="amt">${c[1]} ${money(s.cats[c[0]])}</span></div>`).join('') : '<p class="empty">還沒有花費。</p>'}
+    </section>
+    <section class="card">
+      <h2>每天花多少</h2>
+      ${keys.length ? keys.map(k => { const d = by[k], dd = ymd(k), nth = dd && first ? Math.round((dd - first) / 864e5) + 1 : null;
+        return `<div class="bars"><span style="width:5.6em">${dayLabel(k)}<small>${nth ? '第 ' + nth + ' 天・' : ''}${d.n} 筆</small></span>
+          <div class="track" title="${CATS.filter(c => d.cats[c[0]]).map(c => c[1] + ' ' + money(d.cats[c[0]])).join('、')}">${CATS.filter(c => d.cats[c[0]]).map(c => `<i style="width:${(d.cats[c[0]] / max * 100).toFixed(2)}%;background:${c[2]}"></i>`).join('')}</div>
+          <span class="amt">${money(d.total)}</span></div>`; }).join('')
+        + (dated.length ? `<p class="mut" style="margin:8px 0 0;font-size:14px">平均每天 ${money(dTotal / dated.length)}${dated.length > 1 ? `，${dayLabel(peak)} 花最多` : ''}。顏色代表分類。</p>` : '')
+        : '<p class="empty">還沒有花費。</p>'}
+    </section>`;
+}
+
+function renderTrip() {
+  const t = cur.trip, people = t.people || [];
+  const list = cur.exps.filter(e => !e.deleted);
+  const gone = cur.exps.filter(e => e.deleted).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+  const s = summary(t, list), xf = settle(s.per), done = new Set(t.done || []), mp = myPid();
+  if (!mp) fMine = false;
+  // 把人數和總額記在自己的「我的旅程」，首頁卡片才顯示得出來
+  const rec = myRec(), sk = people.length + '/' + s.total;
+  if (rec && cur.sumKey !== sk && (rec.n !== people.length || rec.total !== s.total)) { cur.sumKey = sk; run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { n: people.length, total: s.total })); }
+  const TABS = [['settle', '結算', 'settle'], ['list', '明細', 'list'], ['stats', '統計', 'stats']];
+  const tb = ([k, l, ic]) => `<button class="tab" data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${svg(ic)}${l}</button>`;
+  app.innerHTML = `<div class="wrap page">
+    <div class="tbar">
+      <a class="iconbtn" href="#" aria-label="回到我的旅程">${svg('back')}</a>
+      <h1>${esc(t.name)}${rec?.archived ? '<span class="tag">已結束</span>' : ''}</h1>
+      <details class="more"><summary class="iconbtn" aria-label="更多選項">⋯</summary>
+        <div class="menu"><button data-act="share">👋 邀請朋友</button><button data-act="editTrip">✏️ 編輯旅程</button></div></details>
+    </div>
+    ${tab === 'list' ? tabList(t, list, gone, mp) : tab === 'stats' ? tabStats(t, s, list) : tabSettle(t, s, xf, done, mp, list)}
+  </div>
+  <nav class="tabs" aria-label="旅程分頁"><div class="in">${tb(TABS[0])}${tb(TABS[1])}<button class="plus" data-act="newExp" aria-label="記一筆"><span aria-hidden="true">＋</span>記一筆</button>${tb(TABS[2])}</div></nav>`;
+}
+
 document.addEventListener('toggle', e => { if (e.target.id === 'delBox') delOpen = e.target.open; }, true);
 
-function ask(text, yes = '確定') {
+function ask(text, yes = '確定', ico = '🤔') {
   return new Promise(res => {
-    const d = $('#askDlg'); $('#askText').textContent = text; $('#askYes').textContent = yes;
+    const d = $('#askDlg'); $('#askText').textContent = text; $('#askIco').textContent = ico; $('#askYes').textContent = yes;
     d.onclose = () => res(d.returnValue === 'yes'); d.returnValue = ''; d.showModal();
   });
 }
@@ -708,7 +769,7 @@ function drawPeople() {
 function openTrip(edit) {
   tripEdit = !!edit;
   const t = edit ? cur.trip : null;
-  $('#tripDlgT').textContent = t ? '編輯旅程' : '建立新旅程';
+  $('#tripDlgT').textContent = t ? '編輯旅程' : '開一趟新旅程'; $('#tripOk').textContent = t ? '儲存' : '出發！';
   $('#tName').value = t?.name || '';
   pRows = t ? t.people.map(p => ({ ...p })) : [{ id: 'p' + rand(8), name: '' }, { id: 'p' + rand(8), name: '' }];
   $('#tripDel').hidden = !t || !canDelTrip(); $('#tripLeave').hidden = !t; $('#tripErr').textContent = '';
@@ -741,14 +802,14 @@ $('#tripForm').addEventListener('submit', async ev => {
   setTimeout(() => { if (cur.trip) openShare(); }, 600);
 });
 $('#tripDel').onclick = async () => {
-  if (!(await ask(`確定要刪除「${cur.trip.name}」和裡面的 ${cur.exps.length} 筆支出嗎？所有朋友都會看不到這趟旅程，而且無法復原。`, '刪除旅程'))) return;
+  if (!(await ask(`確定要刪除「${cur.trip.name}」和裡面的 ${cur.exps.length} 筆支出嗎？所有朋友都會看不到這趟旅程，而且無法復原。`, '刪除旅程', '🗑️'))) return;
   $('#tripDlg').close();
   const id = cur.id;
   try { await be.dCol('trips/' + id + '/photos'); await be.dCol('trips/' + id + '/expenses'); await be.dDoc('trips/' + id); await be.dDoc(`users/${me.uid}/trips/${id}`); location.hash = ''; toast('已刪除旅程'); }
   catch (e) { fail(e); }
 };
 $('#tripLeave').onclick = async () => {
-  if (!(await ask('只會從你的「我的旅程」移除，帳目還在，朋友也還看得到。之後要再打開，點旅程連結就可以。', '移除'))) return;
+  if (!(await ask('只會從你的「我的旅程」移除，帳目還在，朋友也還看得到。之後要再打開，點旅程連結就可以。', '移除', '👋'))) return;
   $('#tripDlg').close(); run(be.dDoc(`users/${me.uid}/trips/${cur.id}`)); location.hash = '';
 };
 // 封存只影響自己的「我的旅程」，朋友那邊不受影響
@@ -790,12 +851,13 @@ function preview() {
 function openExp(eid) {
   expEdit = eid || null;
   const t = cur.trip, e = eid ? cur.exps.find(x => x.id === eid) : null;
-  $('#expDlgT').textContent = e ? '編輯支出' : '新增支出';
+  $('#expDlgT').textContent = e ? '修改這筆' : '記一筆';
+  $('#eBy').hidden = !e?.by; $('#eBy').textContent = e?.by ? e.by + ' 記錄' + (e.editedBy && e.editedBy !== e.by ? '，' + e.editedBy + ' 修改過' : '') : '';
   $('#eTitle').value = e?.title || '';
   $('#eAmt').value = e?.amount || '';
   $('#eDate').value = e?.date || today();
   $('#eNote').value = e?.note || '';
-  $('#eCats').innerHTML = CATS.map(c => `<label><input type="radio" name="cat" value="${c[0]}" ${(e?.cat || 'food') === c[0] ? 'checked' : ''}><span>${c[1]}</span></label>`).join('');
+  $('#eCats').innerHTML = CATS.map(c => `<label><input type="radio" name="cat" value="${c[0]}" ${(e?.cat || 'food') === c[0] ? 'checked' : ''}><span>${c[3]} ${c[1]}</span></label>`).join('');
   $('#ePayer').innerHTML = t.people.map(p => `<option value="${esc(p.id)}" ${e?.payer === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   $('#expForm').querySelector(`[name=mode][value=${e?.mode === 'custom' ? 'custom' : 'equal'}]`).checked = true;
   const mem = new Set(e ? e.members : t.people.map(p => p.id));
@@ -880,22 +942,23 @@ $('#expForm').addEventListener('submit', ev => {
     by: old.by || myName(), byUid: old.byUid || me.uid, editedBy: expEdit ? myName() : null,
     createdAt: old.createdAt || Date.now(), updatedAt: Date.now(),
   }));
-  $('#expDlg').close(); toast(expEdit ? '已更新' : '已新增');
+  $('#expDlg').close(); toast(expEdit ? '改好了' : '記好了');
 });
 function softDelete(id) {
   const p = `trips/${cur.id}/expenses/${id}`;
   run(be.uDoc(p, { deleted: true, deletedAt: Date.now(), deletedBy: myName() }));
-  toast('已刪除，可在「最近刪除」復原', '復原', () => run(be.uDoc(p, { deleted: false })));
+  toast('刪掉了，可以在「明細」最下面救回來', '復原', () => run(be.uDoc(p, { deleted: false })));
 }
 $('#expDel').onclick = () => { $('#expDlg').close(); softDelete(expEdit); };
 
 /* ---------- 點擊 ---------- */
 document.addEventListener('click', async ev => {
+  for (const d of document.querySelectorAll('details.more[open]')) if (!d.contains(ev.target) || ev.target.closest('.menu')) d.open = false;
   if (ev.target.closest('[data-close]')) return ev.target.closest('dialog').close();
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act;
   if (a === 'signin') signIn();
-  else if (a === 'signout') { if (await ask('確定要登出嗎？', '登出')) be.signOut(); }
+  else if (a === 'signout') { if (await ask('確定要登出嗎？', '登出', '👋')) be.signOut(); }
   else if (a === 'recheck') checkAccess();
   else if (a === 'newTrip') openTrip();
   else if (a === 'join') { $('#jLink').value = ''; $('#jErr').textContent = ''; $('#joinDlg').showModal(); }
@@ -905,10 +968,10 @@ document.addEventListener('click', async ev => {
   else if (a === 'editExp') openExp(el.dataset.id);
   else if (a === 'filter') { filter = el.dataset.k; render(); }
   else if (a === 'forget') { run(be.dDoc(`users/${me.uid}/trips/${cur.id}`)); location.hash = ''; }
-  else if (a === 'restore') { run(be.uDoc(`trips/${cur.id}/expenses/${el.dataset.id}`, { deleted: false })); toast('已復原'); }
+  else if (a === 'restore') { run(be.uDoc(`trips/${cur.id}/expenses/${el.dataset.id}`, { deleted: false })); toast('救回來了'); }
   else if (a === 'purge') {
     const e = cur.exps.find(x => x.id === el.dataset.id);
-    if (e && await ask(`永久刪除「${e.title}」？這次就真的無法復原了。`, '永久刪除')) {
+    if (e && await ask(`永久刪除「${e.title}」？這次就真的無法復原了。`, '永久刪除', '🗑️')) {
       if (e.photo) run(be.dDoc(`trips/${cur.id}/photos/${e.id}`));
       run(be.dDoc(`trips/${cur.id}/expenses/${e.id}`));
     }
@@ -918,11 +981,12 @@ document.addEventListener('click', async ev => {
     copyText(settleText(cur.trip, s, settle(s.per), new Set(cur.trip.done || [])), '已複製結算結果，可以貼到群組了');
   }
   else if (a === 'iam') run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { name: cur.trip.name, me: el.dataset.p || null }));
+  else if (a === 'tab') { tab = el.dataset.k; render(); scrollTo(0, 0); }
   else if (a === 'mine') { fMine = !fMine; render(); }
   else if (a === 'clearF') { resetFilters(); render(); }
   else if (a === 'unallow') {
     const id = el.dataset.id;
-    if (await ask(`把 ${id} 從使用名單移除？對方之後就不能再登入使用。`, '移除')) run(be.dDoc('allow/' + id));
+    if (await ask(`把 ${id} 從使用名單移除？對方之後就不能再登入使用。`, '移除', '🙅')) run(be.dDoc('allow/' + id));
   }
   else if (a === 'done') {
     const set = new Set(cur.trip.done || []), k = el.dataset.k;
