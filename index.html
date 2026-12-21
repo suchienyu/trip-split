@@ -22,7 +22,7 @@
   --accent-ink:#3d0c22;                    /* 粉色按鈕上的文字 */
   --pos:light-dark(#2f78b7,#8ccaf5);       /* 應收、要拿回來的錢（藍） */
   --neg:light-dark(#c94a5c,#ff9eab);       /* 應付、刪除、錯誤訊息（莓紅） */
-  --ok:light-dark(#cfeadd,#2b4a3e); --ok-ink:light-dark(#1f5a43,#c4ebd7); --ok-bar:light-dark(#8fcfb1,#5fae8b);  /* 「已轉」按鈕的底色、文字，和進度條（薄荷綠） */
+  --ok-bar:light-dark(#8fcfb1,#5fae8b);  /* 進度條和「已轉」打勾的顏色（薄荷綠） */
   --tint1:light-dark(#ffe3e6,#3a2c38);     /* 粉色小標籤 */
   --tint2:light-dark(#dcebf8,#283a52);     /* 藍色小標籤 */
   --tint3:light-dark(#fdf0cf,#3a3628);     /* 黃色小標籤 */
@@ -123,9 +123,8 @@ details.card[open]>summary .chev{transform:rotate(180deg)}
 .xrow .arrow{color:var(--mut)}
 .xrow.done .who,.xrow.done .amt{text-decoration:line-through;opacity:.5}
 .xrow.done .av,.xrow.done .arrow{opacity:.5}
-.mark{flex:none;min-height:44px;padding:0;border:0;background:none;cursor:pointer;margin-left:6px}
-.mark span{display:flex;align-items:center;justify-content:center;min-width:78px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
-.mark[aria-pressed=true] span{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}
+.xrow label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer;padding-left:10px;white-space:nowrap}
+.xrow input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--ok-bar)}
 .prog{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
 .pbar{height:8px;border-radius:99px;background:var(--tint2);overflow:hidden;margin:6px 0 4px}
 .pbar i{display:block;height:100%;border-radius:99px;background:var(--ok-bar)}
@@ -670,7 +669,7 @@ function tabSettle(t, s, xf, done, mp, list) {
       ${xf.length ? `<div class="prog"><span>已轉 ${xf.length - left} / ${xf.length} 筆</span><span>${left ? `還差 ${money(owing)}` : '都轉完了'}</span></div><div class="pbar" aria-hidden="true"><i style="width:${(xf.length - left) / xf.length * 100}%"></i></div>` + xf.map(x => { const k = xkey(x), d = done.has(k); return `<div class="xrow${d ? ' done' : ''}">
           <div class="who">${avOf(t, x.from, 'sm')}<b>${esc(nameOf(t, x.from))}</b><span class="arrow">${svg('arrow')}</span>${avOf(t, x.to, 'sm')}<b>${esc(nameOf(t, x.to))}</b></div>
           <span class="amt">${money(x.amt)}</span>
-          <button class="mark" data-act="done" data-k="${esc(k)}" aria-pressed="${d}" aria-label="${esc(nameOf(t, x.from))} 轉給 ${esc(nameOf(t, x.to))} ${money(x.amt)}，已轉"><span>${d ? '✓ 已轉' : '標記已轉'}</span></button></div>`; }).join('')
+          <label><input type="checkbox" data-act="done" data-k="${esc(k)}" aria-label="${esc(nameOf(t, x.from))} 轉給 ${esc(nameOf(t, x.to))} ${money(x.amt)}，已轉" ${d ? 'checked' : ''}>已轉</label></div>`; }).join('')
         : `<p class="empty">${list.length ? '大家剛好打平，不用互相轉帳。' : '記下第一筆花費後，這裡會算出誰要轉給誰。'}</p>`}
       ${foot}
     </section>
