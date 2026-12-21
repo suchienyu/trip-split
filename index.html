@@ -22,6 +22,7 @@
   --accent-ink:#3d0c22;                    /* 粉色按鈕上的文字 */
   --pos:light-dark(#2f78b7,#8ccaf5);       /* 應收、要拿回來的錢（藍） */
   --neg:light-dark(#c94a5c,#ff9eab);       /* 應付、刪除、錯誤訊息（莓紅） */
+  --ok:light-dark(#cfeadd,#2b4a3e); --ok-ink:light-dark(#1f5a43,#c4ebd7); --ok-bar:light-dark(#8fcfb1,#5fae8b);  /* 「已轉」按鈕的底色、文字，和進度條（薄荷綠） */
   --tint1:light-dark(#ffe3e6,#3a2c38);     /* 粉色小標籤 */
   --tint2:light-dark(#dcebf8,#283a52);     /* 藍色小標籤 */
   --tint3:light-dark(#fdf0cf,#3a3628);     /* 黃色小標籤 */
@@ -124,10 +125,10 @@ details.card[open]>summary .chev{transform:rotate(180deg)}
 .xrow.done .av,.xrow.done .arrow{opacity:.5}
 .mark{flex:none;min-height:44px;padding:0;border:0;background:none;cursor:pointer;margin-left:6px}
 .mark span{display:flex;align-items:center;justify-content:center;min-width:78px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
-.mark[aria-pressed=true] span{background:var(--accent);color:var(--accent-ink)}
+.mark[aria-pressed=true] span{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}
 .prog{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
 .pbar{height:8px;border-radius:99px;background:var(--tint2);overflow:hidden;margin:6px 0 4px}
-.pbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--ok-bar)}
 .sfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-size:14px;color:var(--mut)}
 .sfoot .btn{margin-left:auto}
 /* 統計 */
