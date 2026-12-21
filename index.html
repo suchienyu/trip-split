@@ -387,7 +387,8 @@ function fail(e) {
   console.error(e);
   toast(e?.code === 'permission-denied' ? '沒有權限，或資料格式不符合規則' : '儲存失敗，請檢查網路後再試');
 }
-const run = p => Promise.resolve(p).catch(fail);   // 不等伺服器回應就先更新畫面，離線也能記帳
+let saving = 0;   // 還有幾筆沒存完，存完之前不自動換新版
+const run = p => { saving++; return Promise.resolve(p).catch(fail).finally(() => { saving--; }); };   // 不等伺服器回應就先更新畫面，離線也能記帳
 
 /* ---------- 計算 ---------- */
 function sharesOf(e) {
@@ -452,6 +453,7 @@ function onUser(u) {
 }
 async function signIn() {
   const err = $('#loginErr'); if (err) err.textContent = '';
+  saving++;   // 登入視窗開著時不要換新版
   try { await be.signIn(); }
   catch (e) {
     console.error(e);
@@ -461,7 +463,7 @@ async function signIn() {
       : /referer|api-key|API_KEY/i.test(c + e.message) ? '這個網址沒有使用權限（API 金鑰的網址限制），請網站管理者檢查設定。'
       : '登入失敗，請再試一次（' + c + '）';
     if (err) err.textContent = msg;
-  }
+  } finally { saving--; }
 }
 
 /* ---------- 路由 ---------- */
@@ -911,12 +913,12 @@ function reopenTrip(id) { setEnded(id, false); swipeOpen = null; render(); toast
 async function deleteTrip(id) {
   const t = tripOf(id), n = id === cur.id ? cur.exps.length : null;
   if (!(await ask(`確定要刪除「${t?.name || '這趟旅程'}」${n != null ? `和裡面的 ${n} 筆支出` : '和裡面所有的支出'}嗎？所有朋友都會看不到這趟旅程，而且無法復原。`, '刪除旅程', '🗑️'))) return;
-  swipeOpen = null;
+  swipeOpen = null; saving++;
   try {
     await be.dCol('trips/' + id + '/photos'); await be.dCol('trips/' + id + '/expenses'); await be.dDoc('trips/' + id); await be.dDoc(`users/${me.uid}/trips/${id}`);
     if (cur.id === id) location.hash = '';
     toast('已刪除旅程');
-  } catch (e) { fail(e); }
+  } catch (e) { fail(e); } finally { saving--; }
 }
 async function leaveTrip(id) {
   const gone = tripOf(id) === null;
@@ -1119,6 +1121,29 @@ app.addEventListener('change', e => {
   if (e.target.id === 'fPayer') { fPayer = e.target.value; render(); }
   else if (e.target.id === 'fDate') { fDate = e.target.value; render(); }
 });
+
+/* ---------- 自動換成最新版 ----------
+   重新上傳到 GitHub 後，已經打開的網頁會自己發現並換新，不用重傳連結，也不用改版本號。
+   打開網頁、切回網頁時：直接重新整理。正在使用時：跳出「更新」按鈕讓使用者自己按。 */
+const loadedAt = Date.parse(document.lastModified) || Date.now();   // 目前這一頁是什麼時候上傳的
+const canReload = () => !saving && !document.querySelector('dialog[open]') && !document.activeElement?.matches('input, textarea, select');
+async function checkNew(auto) {
+  try {
+    const r = await fetch(location.pathname, { cache: 'reload' });
+    const at = Date.parse(r.headers.get('last-modified'));
+    if (!r.ok || !(at > loadedAt + 1000)) return;
+    // GitHub 各地的快取更新時間不同，重新整理後可能還是舊版：同一版 1 分鐘內只試一次，避免一直重整
+    const [v, when] = (sessionStorage.getItem('tripsplit.reload') || '').split('|').map(Number);
+    if (v === at && Date.now() - when < 60000) return;
+    const go = () => { sessionStorage.setItem('tripsplit.reload', at + '|' + Date.now()); location.reload(); };
+    if (auto && canReload()) go();
+    else if (!document.querySelector('dialog[open]')) toast('有新版本可以用了', '更新', () => saving ? toast('還有資料沒存完，等一下再更新') : go());
+  } catch {}   // 沒有網路就算了，下次再檢查
+}
+checkNew(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(true); });
+addEventListener('pageshow', e => { if (e.persisted) checkNew(true); });
+setInterval(() => { if (!document.hidden) checkNew(false); }, 120000);
 
 /* ---------- 啟動 ---------- */
 let cfg = null;
