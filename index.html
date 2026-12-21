@@ -121,12 +121,15 @@ details.card[open]>summary .chev{transform:rotate(180deg)}
 .xrow .who{flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .xrow .arrow{color:var(--mut)}
 .xrow.done .who,.xrow.done .amt{text-decoration:line-through;opacity:.5}
-.xrow label{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer;padding-left:6px}
-.xrow input{width:20px;min-height:20px;height:20px;accent-color:var(--pos)}
-.party{position:relative;overflow:hidden;text-align:center;padding:22px 16px}
-.party::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 22%,#f6b1b8 4px,transparent 5px),radial-gradient(circle at 85% 18%,#b4cde6 4px,transparent 5px),radial-gradient(circle at 72% 78%,#fdd77a 4px,transparent 5px),radial-gradient(circle at 22% 80%,#b4cde6 3px,transparent 4px),radial-gradient(circle at 50% 8%,#fdd77a 3px,transparent 4px),radial-gradient(circle at 92% 55%,#f6b1b8 3px,transparent 4px),radial-gradient(circle at 6% 55%,#fdd77a 3px,transparent 4px);pointer-events:none}
-.party>*{position:relative}
-.party .big{font-size:40px;line-height:1}
+.xrow.done .av,.xrow.done .arrow{opacity:.5}
+.mark{flex:none;min-height:44px;padding:0;border:0;background:none;cursor:pointer;margin-left:6px}
+.mark span{display:flex;align-items:center;justify-content:center;min-width:78px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
+.mark[aria-pressed=true] span{background:var(--accent);color:var(--accent-ink)}
+.prog{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin-top:10px}
+.pbar{height:8px;border-radius:99px;background:var(--tint2);overflow:hidden;margin:6px 0 4px}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.sfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-size:14px;color:var(--mut)}
+.sfoot .btn{margin-left:auto}
 /* 統計 */
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
 .track{height:12px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
@@ -153,14 +156,14 @@ details.card[open]>summary .chev{transform:rotate(180deg)}
 .drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .drow span{flex:1;min-width:12em}
 /* 底部分頁列 */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 84px 1fr;align-items:center;height:64px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:0 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+.tabs .in{pointer-events:auto;max-width:440px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 64px;align-items:center;height:60px;padding:0 6px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;box-shadow:0 6px 18px rgba(19,48,74,.16)}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mut);cursor:pointer;height:100%;justify-content:center}
 .tab .ico{width:24px;height:24px}
 .tab[aria-current=page]{color:var(--ink);font-weight:700}
 .tab[aria-current=page] .ico{color:var(--neg)}
-.plus{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);cursor:pointer}
-.plus span{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;margin-top:-26px;border:5px solid var(--bg)}
+.plus{border:0;background:none;display:flex;align-items:center;justify-content:center;height:100%;padding:0;cursor:pointer}
+.plus span{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
 /* 右上角 ⋯ 選單 */
 .more{position:relative;flex:none}
 .more summary{list-style:none}
@@ -212,7 +215,7 @@ dialog form{padding:20px;display:grid;gap:14px}
 .askbox{text-align:center}
 .askbox .bubble{width:60px;height:60px;font-size:28px;margin:4px auto 0;background:var(--tint1)}
 .askbox .acts{justify-content:center}
-#toast{position:fixed;left:12px;right:12px;bottom:86px;margin:0 auto;width:fit-content;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px);z-index:10}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px);z-index:10}
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;min-height:36px;padding:0 14px;cursor:pointer}
 .note{background:var(--accent);color:var(--accent-ink);padding:8px 0;font-size:14px}
@@ -322,6 +325,7 @@ async function fireBackend(cfg) {
     signOut: () => A.signOut(auth),
     wDoc: (p, cb, er) => F.onSnapshot(F.doc(d, p), s => cb(s.exists() ? s.data() : null), er),
     wCol: (p, cb, er) => F.onSnapshot(F.collection(d, p), s => cb(list(s)), er),
+    gCol: async p => list(await F.getDocs(F.collection(d, p))),
     gDoc: async p => { const s = await F.getDoc(F.doc(d, p)); return s.exists() ? s.data() : null; },
     sDoc: (p, v) => F.setDoc(F.doc(d, p), v),
     mDoc: (p, v) => F.setDoc(F.doc(d, p), v, { merge: true }),
@@ -343,6 +347,7 @@ function demoBackend() {
     signIn: async () => {}, signOut: async () => toast('示範模式不能登出'),
     wDoc: (p, cb) => sub(() => cb(clone(data[p]))),
     wCol: (p, cb) => sub(() => cb(kids(p).map(k => ({ ...clone(data[k]), id: k.split('/').pop() })))),
+    gCol: async p => kids(p).map(k => ({ ...clone(data[k]), id: k.split('/').pop() })),
     gDoc: async p => clone(data[p]),
     sDoc: async (p, v) => { data[p] = clone(v); save(); },
     mDoc: async (p, v) => { data[p] = { ...(data[p] || {}), ...clone(v) }; save(); },
@@ -650,21 +655,21 @@ function tabSettle(t, s, xf, done, mp, list) {
         <div><span>我應分攤</span><b>${money(v.owe)}</b></div>
         <div><span>${n > 0 ? '我應收' : n < 0 ? '我應付' : '差額'}</span><b class="${n > 0 ? 'pos' : n < 0 ? 'neg' : ''}">${n ? money(Math.abs(n)) : '打平'}</b></div>
       </div></section>`; }
-  const party = xf.length && !left ? `<section class="card party"><div class="big">🎉</div><h2 style="margin:8px 0 4px">全部結清了！</h2>
-    <p class="mut" style="margin:0">這趟旅程的帳都算好了，下次再一起出去玩吧</p>
-    ${t.ended ? '' : '<p style="margin:12px 0 0"><button class="btn" data-act="endTrip">🏁 結束旅程</button></p>'}</section>` : '';
+  const owing = xf.reduce((a, x) => a + (done.has(xkey(x)) ? 0 : x.amt), 0);
+  // 全部轉完才能按「結束旅程」
+  const foot = !list.length || (t.ended && left) ? '' : `<div class="sfoot"><span>${left ? '全部轉完就能結束旅程' : '🎉 全部結清了！'}</span>${t.ended ? '' : `<button class="btn sm" data-act="endTrip" ${left ? 'disabled' : ''}>🏁 結束旅程</button>`}</div>`;
   const ended = t.ended ? `<section class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="av lg" style="background:var(--tint3)" aria-hidden="true">🏁</span>
     <span style="flex:1;min-width:10em"><b>這趟旅程已經結束了</b><span class="sub">${t.endedBy ? esc(t.endedBy) + ' ' : ''}${t.endedAt ? '在 ' + fmtDate(t.endedAt) + ' ' : ''}結束的，還是可以繼續記帳</span></span>
     <button class="btn ghost sm" data-act="reopen">↩️ 移回進行中</button></section>` : '';
-  return ended + party + mine + `
+  return ended + mine + `
     <section class="card">
       <div class="cardhead"><h2>誰要轉給誰</h2>${list.length ? `<button class="btn ghost sm" data-act="copySettle">${svg('copy')} 複製結算</button>` : ''}</div>
-      ${xf.length ? xf.map(x => { const k = xkey(x), d = done.has(k); return `<div class="xrow${d ? ' done' : ''}">
+      ${xf.length ? `<div class="prog"><span>已轉 ${xf.length - left} / ${xf.length} 筆</span><span>${left ? `還差 ${money(owing)}` : '都轉完了'}</span></div><div class="pbar" aria-hidden="true"><i style="width:${(xf.length - left) / xf.length * 100}%"></i></div>` + xf.map(x => { const k = xkey(x), d = done.has(k); return `<div class="xrow${d ? ' done' : ''}">
           <div class="who">${avOf(t, x.from, 'sm')}<b>${esc(nameOf(t, x.from))}</b><span class="arrow">${svg('arrow')}</span>${avOf(t, x.to, 'sm')}<b>${esc(nameOf(t, x.to))}</b></div>
           <span class="amt">${money(x.amt)}</span>
-          <label><input type="checkbox" data-act="done" data-k="${esc(k)}" ${d ? 'checked' : ''}>已轉</label></div>`; }).join('')
-        + `<p class="mut" style="margin:6px 0 0;font-size:14px">${left ? `還有 ${left} 筆沒轉` : '全部都轉完了'}</p>`
+          <button class="mark" data-act="done" data-k="${esc(k)}" aria-pressed="${d}" aria-label="${esc(nameOf(t, x.from))} 轉給 ${esc(nameOf(t, x.to))} ${money(x.amt)}，已轉"><span>${d ? '✓ 已轉' : '標記已轉'}</span></button></div>`; }).join('')
         : `<p class="empty">${list.length ? '大家剛好打平，不用互相轉帳。' : '記下第一筆花費後，這裡會算出誰要轉給誰。'}</p>`}
+      ${foot}
     </section>
     <section class="card">
       <h2>每個人的帳</h2>
@@ -757,7 +762,7 @@ function renderTrip() {
     </div>
     ${tab === 'list' ? tabList(t, list, gone, mp) : tab === 'stats' ? tabStats(t, s, list) : tabSettle(t, s, xf, done, mp, list)}
   </div>
-  <nav class="tabs" aria-label="旅程分頁"><div class="in">${tb(TABS[0])}${tb(TABS[1])}<button class="plus" data-act="newExp" aria-label="記一筆"><span aria-hidden="true">＋</span>記一筆</button>${tb(TABS[2])}</div></nav>`;
+  <nav class="tabs" aria-label="旅程分頁"><div class="in">${tb(TABS[0])}${tb(TABS[1])}${tb(TABS[2])}<button class="plus" data-act="newExp" aria-label="記一筆"><span aria-hidden="true">＋</span></button></div></nav>`;
 }
 
 document.addEventListener('toggle', e => { if (e.target.id === 'delBox') delOpen = e.target.open; if (e.target.id === 'archBox') archOpen = e.target.open; }, true);
@@ -891,7 +896,13 @@ function setEnded(id, on) {
   run(be.uDoc('trips/' + id, on ? { ended: true, endedBy: myName(), endedAt: Date.now() } : { ended: false }));
   if (tripInfo[id]) tripInfo[id] = { ...tripInfo[id], ended: on };
 }
-function endTrip(id) {
+async function endTrip(id) {
+  // 還有人沒轉完就不能結束（首頁和編輯視窗也一樣）
+  const t = tripOf(id); if (!t) return;
+  let exps;
+  try { exps = id === cur.id && cur.trip ? cur.exps : await be.gCol('trips/' + id + '/expenses'); } catch (e) { return fail(e); }
+  const paid = new Set(t.done || []), left = settle(summary(t, exps.filter(e => !e.deleted)).per).filter(x => !paid.has(xkey(x))).length;
+  if (left) return cur.id === id ? toast(`還有 ${left} 筆沒轉，全部轉完才能結束`) : toast(`還有 ${left} 筆沒轉，全部轉完才能結束`, '去看看', () => { location.hash = 'trip-' + id; });
   setEnded(id, true); swipeOpen = null;
   if (cur.id === id) location.hash = ''; else render();
   toast('已結束，大家那邊也會顯示', '復原', () => setEnded(id, false));
@@ -1095,7 +1106,7 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'done') {
     const set = new Set(cur.trip.done || []), k = el.dataset.k;
-    el.checked ? set.add(k) : set.delete(k);
+    set.has(k) ? set.delete(k) : set.add(k);
     run(be.uDoc('trips/' + cur.id, { done: [...set] }));
   }
 });
