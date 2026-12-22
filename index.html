@@ -39,8 +39,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);width:100%}
 textarea{min-height:64px;resize:vertical}
 /* iPhone 的日期欄位預設會比畫面寬，限制在欄位寬度內 */
-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
-input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
 html,body{overflow-x:hidden;max-width:100%}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
@@ -178,7 +178,7 @@ details.card[open]>summary .chev{transform:rotate(180deg)}
 .drow span{flex:1;min-width:12em}
 /* 底部分頁列 */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:0 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
-.tabs .in{pointer-events:auto;max-width:440px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 64px;align-items:center;height:60px;padding:0 6px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;box-shadow:0 6px 18px rgba(19,48,74,.16)}
+.tabs .in{pointer-events:auto;max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr) 60px;align-items:center;height:60px;padding:0 6px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;box-shadow:0 6px 18px rgba(19,48,74,.16)}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mut);cursor:pointer;height:100%;justify-content:center}
 .tab .ico{width:24px;height:24px}
 .tab[aria-current=page]{color:var(--ink);font-weight:700}
@@ -240,6 +240,62 @@ dialog form{padding:20px;display:grid;gap:14px}
 #toast.on{opacity:1;pointer-events:auto}
 #toast button{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;min-height:36px;padding:0 14px;cursor:pointer}
 .note{background:var(--accent);color:var(--accent-ink);padding:8px 0;font-size:14px}
+/* 行程 */
+.days{display:flex;gap:8px;margin:8px -16px 0;padding:2px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.dy{flex:1 0 84px;border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:6px 4px;line-height:1.35;cursor:pointer;white-space:nowrap}
+.dy.wish{position:sticky;right:0;box-shadow:-6px 0 8px var(--bg),16px 0 0 var(--bg)}
+.dy small{display:block;color:var(--mut);font-size:13px}
+.dy[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dy[aria-pressed=true] small{color:inherit}
+.mapbox{position:relative;z-index:0;isolation:isolate;height:190px;border-radius:3px;overflow:hidden;background:var(--tint2);margin-bottom:12px}
+.mapbox>div{height:100%}
+#pMap{height:210px;margin:0}
+.mapmsg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;color:var(--mut);padding:12px}
+.leaflet-container{font:inherit}
+.leaflet-container .leaflet-control-attribution{font-size:10px}
+.pinw{background:none;border:0}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.dot.h{background:var(--ink);color:var(--card);font-size:13px}
+.pinw .dot{border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pinw .dot.h{background:#2d3640;color:#fff}
+.sumr{display:grid;grid-template-columns:1.4fr .7fr 1fr;gap:8px;margin:0 0 12px}
+.sumr small{display:block;color:var(--mut);font-size:13px}
+.sumr b{font-size:18px;white-space:nowrap}
+.btn.full{width:100%}
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.segs .btn{flex:1}
+.st{display:flex;align-items:center;gap:10px;min-height:44px}
+.st .tm{flex:none;width:46px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.st .grow{flex:1;line-height:1.35;text-align:left;border:0;background:none;padding:4px 0;cursor:pointer;overflow-wrap:anywhere}
+.st span.grow{cursor:default}
+.st small{display:block;color:var(--mut);font-size:13px}
+.fixt{color:var(--neg);font-weight:700}
+.navb{flex:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);background:none;border-radius:99px;min-width:40px;min-height:40px;padding:0 12px;font-size:14px;color:var(--pos);font-weight:700;text-decoration:none;cursor:pointer}
+.navb:disabled{opacity:.3}
+.leg{display:flex;gap:22px;align-items:center;margin-left:69px;min-height:28px;font-size:13px;color:var(--mut)}
+.leg i{align-self:stretch;border-left:2px dashed var(--line)}
+.res{display:grid;gap:6px;margin-top:8px}
+.res button{text-align:left;border:1.5px solid var(--line);background:none;border-radius:8px;padding:8px 12px;line-height:1.4;cursor:pointer}
+.res button[aria-pressed=true]{border-color:var(--accent);background:var(--tint3)}
+.res small{display:block;color:var(--mut);font-size:13px}
+.srch{display:flex;gap:8px}
+.srch .btn{flex:none}
+.baser{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;min-height:48px}
+.baser span{flex:1;overflow-wrap:anywhere}
+.save{background:light-dark(#d9efe4,#26443a);color:light-dark(#1f5a43,#bfead3);border-radius:8px;text-align:center;padding:12px}
+.save small,.save span{display:block;font-size:14px}
+.save b{font-size:28px;line-height:1.3}
+.cmp{border:1.5px solid var(--line);border-radius:8px;padding:12px}
+.cmp>small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.ct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px}
+.ct b{font-size:16px}
+.chn{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;margin-top:4px}
+.chn span{background:var(--tint3);border-radius:14px;padding:2px 10px}
+.chn i{font-style:normal;color:var(--mut)}
+.chn.old span{background:var(--bg);color:var(--mut)}
+.pickl{display:grid;gap:8px}
+@media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:brightness(.8)}}
 @media(max-width:420px){.row2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -294,6 +350,60 @@ dialog form{padding:20px;display:grid;gap:14px}
   <p class="recby" id="eBy" hidden></p>
   <p class="err" id="expErr"></p>
   <div class="acts"><button type="button" class="btn danger" id="expDel" hidden>刪除這筆</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn">記下來</button></div>
+</form></dialog>
+
+<dialog id="planDlg"><form id="planForm" method="dialog">
+  <div class="dh"><h2>這趟去幾天？</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="f"><label for="plStart">哪天出發</label><input id="plStart" type="date"></div>
+  <div><span class="fl">玩幾天</span><div class="stepper"><button type="button" id="plMinus" aria-label="減少一天">−</button><b id="plDays">2</b><span>天</span><button type="button" id="plPlus" aria-label="增加一天">＋</button></div></div>
+  <small class="hint" id="plHint"></small>
+  <p class="err" id="plErr"></p>
+  <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
+</form></dialog>
+
+<dialog id="dayDlg"><form id="dayForm" method="dialog">
+  <div class="dh"><h2 id="dayDlgT">第 1 天</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="row2">
+    <div class="f"><label for="dGo">幾點出發</label><input id="dGo" type="time"></div>
+    <div class="f"><label for="dEnd">幾點前結束</label><input id="dEnd" type="time"></div>
+  </div>
+  <div><span class="fl">從哪裡出發</span><div class="baser" id="dFrom"></div></div>
+  <div><span class="fl">最後回到哪裡</span><div class="baser" id="dTo"></div></div>
+  <small class="hint">設好第 1 天的飯店，後面幾天會自動沿用。</small>
+  <p class="err" id="dayErr"></p>
+  <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
+</form></dialog>
+
+<dialog id="placeDlg"><form id="placeForm" method="dialog">
+  <div class="dh"><h2 id="placeT">加一個想去的地方</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="f"><label for="pQ">搜尋地點</label>
+    <div class="srch"><input id="pQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="例如：安平樹屋"><button type="button" class="btn" id="pFind">搜尋</button></div>
+    <div class="res" id="pRes"></div>
+    <small id="pMsg" role="status"></small></div>
+  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">找不到店家，或位置不準，直接點地圖標位置。</small></div>
+  <div class="f"><label for="pName">名稱</label><input id="pName" maxlength="40" placeholder="例如：巷口牛肉湯"></div>
+  <div id="pOpts" style="display:grid;gap:14px">
+    <div><span class="fl">想待多久</span><div class="seg" id="pStay"></div>
+      <input id="pStayN" type="number" inputmode="numeric" min="5" max="1440" placeholder="幾分鐘" aria-label="待幾分鐘" style="margin-top:8px" hidden></div>
+    <div><span class="fl">排在哪一天</span><div class="seg" id="pDaySel"></div></div>
+    <div><span class="fl">時間</span><div class="seg"><label><input type="radio" name="pfix" value="0"><span>都可以</span></label><label><input type="radio" name="pfix" value="1"><span>🔒 固定時間（訂位、看夕陽）</span></label></div>
+      <input id="pFixT" type="time" aria-label="固定幾點" style="margin-top:8px" hidden></div>
+    <div class="f"><label for="pPark">停車、走過去要多久</label><select id="pPark"><option value="0">不用停車</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option><option value="30">30 分鐘</option></select></div>
+  </div>
+  <p class="recby" id="pBy" hidden></p>
+  <p class="err" id="pErr"></p>
+  <div class="acts"><button type="button" class="btn danger" id="pDel" hidden>刪除</button><span class="sp"></span><button type="button" class="btn ghost" data-close>取消</button><button class="btn" id="pOk">加進去</button></div>
+</form></dialog>
+
+<dialog id="pickDlg"><form method="dialog">
+  <div class="dh"><h2 id="pickT">排進哪一天？</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="pickl" id="pickL"></div>
+</form></dialog>
+
+<dialog id="optDlg"><form method="dialog">
+  <div class="dh"><h2>排好了，看看要不要用</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div id="optBody" style="display:grid;gap:14px"></div>
+  <div class="acts"><button type="button" class="btn ghost" data-close>先不要</button><button type="button" class="btn" id="optOk">套用這個順序</button></div>
 </form></dialog>
 
 <dialog id="shareDlg"><form method="dialog">
@@ -380,7 +490,7 @@ function demoBackend() {
     gDoc: async p => clone(data[p]),
     sDoc: async (p, v) => { data[p] = clone(v); save(); },
     mDoc: async (p, v) => { data[p] = { ...(data[p] || {}), ...clone(v) }; save(); },
-    uDoc: async (p, v) => { if (!data[p]) throw { code: 'not-found' }; Object.assign(data[p], clone(v)); save(); },
+    uDoc: async (p, v) => { if (!data[p]) throw { code: 'not-found' }; for (const k in v) { const ks = k.split('.'), last = ks.pop(); let o = data[p]; for (const x of ks) o = o[x] && typeof o[x] === 'object' ? o[x] : (o[x] = {}); o[last] = clone(v[k]); } save(); },
     dDoc: async p => { delete data[p]; save(); },
     dCol: async p => { kids(p).forEach(k => delete data[k]); save(); },
   };
@@ -514,7 +624,7 @@ function openRoute() {
   if (cur.route === r) return render();
   cur.unsub.forEach(f => f());
   cur = { route: r, id: null, trip: undefined, exps: [], unsub: [], saved: false };
-  resetFilters(); delOpen = false; tab = 'settle';
+  resetFilters(); delOpen = false; tab = 'settle'; pday = null; sorting = false;
   if (r.startsWith('trip:')) {
     const id = cur.id = r.slice(5);
     const gone = e => { console.error(e); cur.trip = null; render(); };
@@ -565,6 +675,7 @@ const ICONS = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plan: '<path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
 };
 const svg = (n, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -797,7 +908,7 @@ function renderTrip() {
   // 把人數和總額記在自己的「我的旅程」，首頁卡片才顯示得出來
   const rec = myRec(), sk = people.length + '/' + s.total;
   if (rec && cur.sumKey !== sk && (rec.n !== people.length || rec.total !== s.total)) { cur.sumKey = sk; run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { n: people.length, total: s.total })); }
-  const TABS = [['settle', '結算', 'settle'], ['list', '明細', 'list'], ['stats', '統計', 'stats']];
+  const TABS = [['settle', '結算', 'settle'], ['list', '明細', 'list'], ['stats', '統計', 'stats'], ['plan', '行程', 'plan']];
   const tb = ([k, l, ic]) => `<button class="tab" data-act="tab" data-k="${k}" ${tab === k ? 'aria-current="page"' : ''}>${svg(ic)}${l}</button>`;
   app.innerHTML = `<div class="wrap page">
     <div class="tbar">
@@ -806,9 +917,10 @@ function renderTrip() {
       <details class="more"><summary class="iconbtn" aria-label="更多選項">⋯</summary>
         <div class="menu"><button data-act="share">👋 邀請朋友</button><button data-act="editTrip">✏️ 編輯旅程</button></div></details>
     </div>
-    ${tab === 'list' ? tabList(t, list, gone, mp) : tab === 'stats' ? tabStats(t, s, list) : tabSettle(t, s, xf, done, mp, list)}
+    ${tab === 'plan' ? tabPlan(t) : tab === 'list' ? tabList(t, list, gone, mp) : tab === 'stats' ? tabStats(t, s, list) : tabSettle(t, s, xf, done, mp, list)}
   </div>
-  <nav class="tabs" aria-label="旅程分頁"><div class="in">${tb(TABS[0])}${tb(TABS[1])}${tb(TABS[2])}<button class="plus" data-act="newExp" aria-label="記一筆"><span aria-hidden="true">＋</span></button></div></nav>`;
+  <nav class="tabs" aria-label="旅程分頁"><div class="in">${TABS.map(tb).join('')}<button class="plus" data-act="newExp" aria-label="記一筆"><span aria-hidden="true">＋</span></button></div></nav>`;
+  if (tab === 'plan') drawMap();
 }
 
 document.addEventListener('toggle', e => { if (e.target.id === 'delBox') delOpen = e.target.open; if (e.target.id === 'archBox') archOpen = e.target.open; }, true);
@@ -855,6 +967,442 @@ function ask(text, yes = '確定', ico = '🤔') {
     const d = $('#askDlg'); $('#askText').textContent = text; $('#askIco').textContent = ico; $('#askYes').textContent = yes;
     d.onclose = () => res(d.returnValue === 'yes'); d.returnValue = ''; d.showModal();
   });
+}
+
+/* ================= 行程 =================
+   資料直接存在旅程本身：places（景點）、plan（日期、天數、每天的起點終點），所以不用改 Firebase 規則。
+   每個景點分開更新，朋友同時編輯不會互相蓋掉。刪除景點是把它設成 null。 */
+let pday = null, sorting = false;          // pday：0 是想去清單，1 開始是第幾天
+const TRAFFIC = 1.3;                       // 免費服務算的是完全不塞的車程，乘上這個比較接近平常路況
+const isPt = p => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
+const toMin = s => { const m = /^(\d{1,2}):(\d\d)$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const hhmm = n => (n >= 1440 ? '隔天 ' : '') + String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(Math.round(n) % 60).padStart(2, '0');
+const dur = n => { n = Math.round(n); const h = Math.floor(n / 60), m = n % 60; return h ? `${h} 小時${m ? ` ${m} 分` : ''}` : `${m} 分`; };
+const planDays = t => Math.min(14, Math.max(0, Math.round(+t.plan?.days || 0)));
+const stayOf = p => Math.min(1440, Math.max(5, +p.stay || 60)), parkOf = p => p.park == null ? 10 : Math.max(0, +p.park || 0);
+function placesOf(t) {
+  const n = planDays(t);
+  return Object.entries(t.places || {}).filter(([, p]) => p && p.name && isPt(p))
+    .map(([id, p]) => ({ ...p, id, day: p.day >= 1 && p.day <= n ? p.day : 0 }))
+    .sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0) || (a.at || 0) - (b.at || 0));
+}
+const dayList = (t, d) => placesOf(t).filter(p => p.day === d);
+const nextOrd = (t, d) => Math.max(-1, ...dayList(t, d).map(p => p.ord ?? 0)) + 1;
+function dayDate(t, d) { const x = ymd(t.plan?.start); if (!x) return ''; x.setDate(x.getDate() + d - 1); return `${x.getMonth() + 1}/${x.getDate()} ${WD[x.getDay()]}`; }
+// 沒設定起點就沿用前一天的終點，沒設定終點就回到起點
+function dayCfg(t, d) {
+  let from = null, to = null, raw = {};
+  for (let i = 1; i <= d; i++) { raw = t.plan?.d?.['d' + i] || {}; from = isPt(raw.from) ? raw.from : to; to = isPt(raw.to) ? raw.to : from; }
+  return { from, to, go: toMin(raw.go) ?? 540, end: toMin(raw.end) ?? 1200, raw };
+}
+const updTrip = v => run(be.uDoc('trips/' + cur.id, v));
+
+/* ---------- 車程：OSRM 免費服務（只會送出座標），連不上就用直線距離粗估 ---------- */
+const ptKey = p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+let driveC = {}, driveP = null, driveFail = 0;
+try { driveC = JSON.parse(localStorage.getItem('tripsplit.drive')) || {}; } catch {}
+function drive(a, b) {
+  const ka = ptKey(a), kb = ptKey(b); if (ka === kb) return { m: 0, est: false };
+  const s = driveC[ka + '>' + kb];
+  if (s >= 0) return { m: Math.max(1, Math.round(s * TRAFFIC / 60)), est: false };
+  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
+  const km = 12742 * Math.asin(Math.sqrt(h)) * 1.35;
+  return { m: Math.max(1, Math.round(km / (km < 15 ? 28 : km < 60 ? 45 : 75) * 60)), est: true };
+}
+const lackDrive = pts => pts.some(a => pts.some(b => ptKey(a) !== ptKey(b) && driveC[ptKey(a) + '>' + ptKey(b)] === undefined));
+async function loadDrive(pts) {
+  pts = [...new Map(pts.map(p => [ptKey(p), p])).values()].slice(0, 90);
+  while (driveP) await driveP;
+  if (pts.length < 2 || !lackDrive(pts) || Date.now() - driveFail < 60000) return;
+  driveP = (async () => {
+    const q = pts.map(p => p.lng.toFixed(5) + ',' + p.lat.toFixed(5)).join(';') + '?annotations=duration';
+    for (const base of ['https://router.project-osrm.org/table/v1/driving/', 'https://routing.openstreetmap.de/routed-car/table/v1/driving/']) {
+      try {
+        const r = await fetch(base + q, { signal: AbortSignal.timeout(12000), referrerPolicy: 'strict-origin-when-cross-origin' }), j = await r.json();
+        if (!r.ok || !Array.isArray(j.durations)) throw new Error(j.code || r.status);
+        if (Object.keys(driveC).length > 6000) driveC = {};
+        pts.forEach((a, i) => pts.forEach((b, k) => { if (i !== k) driveC[ptKey(a) + '>' + ptKey(b)] = j.durations[i][k] == null ? -1 : Math.round(j.durations[i][k]); }));
+        try { localStorage.setItem('tripsplit.drive', JSON.stringify(driveC)); } catch {}
+        driveFail = 0; return;
+      } catch (e) { console.warn('車程服務', e); }
+    }
+    driveFail = Date.now();
+  })();
+  try { await driveP; } finally { driveP = null; }
+}
+
+/* ---------- 一天的時間表 ---------- */
+function sim(c, list) {
+  let t = c.go, prev = c.from, total = 0, est = false; const rows = [];
+  for (const p of list) {
+    const leg = prev ? drive(prev, p) : null;
+    if (leg) { t += leg.m + parkOf(p); total += leg.m; est ||= leg.est; }
+    const fix = toMin(p.fix), wait = fix != null && t < fix ? fix - t : 0, late = fix != null && t > fix ? t - fix : 0;
+    t += wait; rows.push({ p, leg, at: t, wait, late }); t += stayOf(p); prev = p;
+  }
+  const back = c.to && list.length ? drive(prev, c.to) : null;
+  if (back) { t += back.m; total += back.m; est ||= back.est; }
+  return { rows, back, end: t, total, est };
+}
+
+/* ---------- 排順路 ----------
+   evalSeq 算一天的開車時間、晚到、超時。只排一天：8 個以內全部試過，再多就用逐步改善。
+   排全部：從不同順序開始塞進每一天，再反覆搬移、交換，留下開車最少的。固定時間又已經選好日期的不會換天。 */
+function makeProblem(days, items) {
+  const pts = [...items, ...days.flatMap(c => [c.from, c.to]).filter(Boolean)], ix = new Map(pts.map((p, i) => [p, i]));
+  const M = pts.map(a => pts.map(b => drive(a, b).m));
+  const N = items.map(p => ({ stay: stayOf(p), park: parkOf(p), fix: toMin(p.fix), only: p.fix && p.day ? p.day - 1 : -1 }));
+  const DD = days.map(c => ({ go: c.go, end: c.end, f: c.from ? ix.get(c.from) : -1, t: c.to ? ix.get(c.to) : -1 }));
+  const evalSeq = (d, seq) => {
+    const D = DD[d]; let t = D.go, prev = D.f, dr = 0, late = 0, wait = 0;
+    for (const i of seq) {
+      const n = N[i]; if (prev >= 0) { dr += M[prev][i]; t += M[prev][i] + n.park; }
+      if (n.fix != null) { if (t < n.fix) { wait += n.fix - t; t = n.fix; } else late += t - n.fix; }
+      t += n.stay; prev = i;
+    }
+    if (D.t >= 0 && seq.length) { dr += M[prev][D.t]; t += M[prev][D.t]; }
+    const over = seq.length ? Math.max(0, t - D.end) : 0;
+    return { dr, late, over, soft: dr + late * 20 + over * 3 + wait * .02, busy: seq.length ? t - D.go : 0 };
+  };
+  return { N, evalSeq };
+}
+const shuffled = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function bestOrder(P, d, seq) {
+  const score = s => P.evalSeq(d, s).soft;
+  let best = [...seq], bs = score(best);
+  if (seq.length <= 8) {
+    const go = (head, rest) => { if (!rest.length) { const s = score(head); if (s < bs - .5) { bs = s; best = head; } return; } rest.forEach((x, i) => go([...head, x], rest.filter((_, k) => k !== i))); };
+    go([], seq); return best;
+  }
+  const t0 = Date.now();
+  for (let r = 0; r < 40 && Date.now() - t0 < 700; r++) {
+    let s = r ? shuffled(seq) : [...seq], c = score(s), moved = true;
+    while (moved) {
+      moved = false;
+      for (let i = 0; i < s.length; i++) for (let j = 0; j < s.length; j++) if (i !== j) {
+        const a = [...s]; a.splice(j, 0, a.splice(i, 1)[0]); const b = [...s], lo = Math.min(i, j), hi = Math.max(i, j); b.splice(lo, hi - lo + 1, ...s.slice(lo, hi + 1).reverse());
+        for (const n of [a, b]) { const v = score(n); if (v < c - .01) { s = n; c = v; moved = true; } }
+      }
+    }
+    if (c < bs - .5) { bs = c; best = s; }
+  }
+  return best;
+}
+function bestDays(P, nDays, start) {
+  const all = P.N.map((_, i) => i), t0 = Date.now();
+  const dayCost = (d, s) => { const e = P.evalSeq(d, s); return e.late || e.over ? Infinity : e.soft + (e.busy / 60) ** 2 * .15; };   // 最後一項：不要全部擠在同一天
+  const okDay = (i, d) => P.N[i].only < 0 || P.N[i].only === d;
+  let best = null, bs = Infinity;
+  const improve = (S, cost, out) => {
+    const put = i => { let b = null; for (let d = 0; d < nDays; d++) if (okDay(i, d)) for (let k = 0; k <= S[d].length; k++) { const n = [...S[d]]; n.splice(k, 0, i); const v = dayCost(d, n) - cost[d]; if (v < (b?.v ?? Infinity)) b = { v, d, n }; } return b; };
+    const fill = () => { let any = false; for (const i of [...out]) { const b = put(i); if (b) { S[b.d] = b.n; cost[b.d] = dayCost(b.d, b.n); out.delete(i); any = true; } } return any; };
+    fill();
+    for (let moved = true, g = 0; moved && g < 60; g++) {
+      moved = false;
+      for (const i of all) {                                   // 把一個景點搬到更順的位置
+        const d = S.findIndex(s => s.includes(i)); if (d < 0) continue;
+        const old = S[d], oc = cost[d]; S[d] = old.filter(x => x !== i); cost[d] = dayCost(d, S[d]);
+        const b = put(i);
+        if (b && cost[d] + b.v < oc - .01) { S[b.d] = b.n; cost[b.d] = dayCost(b.d, b.n); moved = true; } else { S[d] = old; cost[d] = oc; }
+      }
+      for (let a = 0; a < nDays; a++) for (let b = a + 1; b < nDays; b++) for (let x = 0; x < S[a].length; x++) for (let y = 0; y < S[b].length; y++) {   // 兩天互換一個
+        if (!okDay(S[a][x], b) || !okDay(S[b][y], a)) continue;
+        const na = [...S[a]], nb = [...S[b]]; [na[x], nb[y]] = [nb[y], na[x]];
+        const ca = dayCost(a, na), cb = dayCost(b, nb); if (ca + cb < cost[a] + cost[b] - .01) { S[a] = na; S[b] = nb; cost[a] = ca; cost[b] = cb; moved = true; }
+      }
+      if (out.size && fill()) moved = true;
+    }
+  };
+  for (let r = 0; r < 40 && (r < 4 || Date.now() - t0 < 900); r++) {
+    const S = Array.from({ length: nDays }, () => []), cost = S.map((s, d) => dayCost(d, s)), out = new Set();
+    if (r === 0) start.forEach((s, d) => { if (dayCost(d, s) < Infinity) { S[d] = [...s]; cost[d] = dayCost(d, s); } });
+    const inS = new Set(S.flat()), order = shuffled(all.filter(i => !inS.has(i))).sort((a, b) => (P.N[b].fix != null) - (P.N[a].fix != null));
+    order.forEach(i => out.add(i));
+    improve(S, cost, out);
+    const v = cost.reduce((a, b) => a + b, 0) + out.size * 10000;
+    if (v < bs - .01) { bs = v; best = { S: S.map(s => [...s]), out: [...out] }; }
+  }
+  return { S: best.S.map((s, d) => { const n = bestOrder(P, d, s); return dayCost(d, n) <= dayCost(d, s) ? n : s; }), out: best.out };
+}
+
+let optPlan = null;
+async function optimize(day) {
+  const t = cur.trip, id = cur.id, nd = planDays(t), ds = day ? [day] : Array.from({ length: nd }, (_, i) => i + 1);
+  const cfgs = ds.map(d => dayCfg(t, d)), items = day ? dayList(t, day) : placesOf(t);
+  if (items.length < (day ? 2 : 1)) return toast(day ? '至少要有 2 個景點才能排' : '先加幾個想去的地方');
+  if (items.length > 60) return toast('景點太多了，最多一次排 60 個');
+  toast('排路線中…');
+  await loadDrive([...items, ...cfgs.flatMap(c => [c.from, c.to]).filter(Boolean)]);
+  await new Promise(r => setTimeout(r, 30));
+  if (cur.id !== id) return;
+  const P = makeProblem(cfgs, items), before = ds.map(d => items.flatMap((p, i) => p.day === d ? [i] : []));
+  const res = day ? { S: [bestOrder(P, 0, before[0])], out: [] } : bestDays(P, nd, before);
+  const same = res.S.every((s, d) => s.join() === before[d].join());
+  if (same && !res.out.length) return toast('現在就是最順的順序了 👍');
+  if (same) return toast(`現在的順序已經最順，另外 ${res.out.length} 個排不下。可以把結束時間往後延，或多玩一天`);
+  const L = s => s.map(i => items[i]), b = ds.map((d, k) => sim(cfgs[k], L(before[k]))), a = ds.map((d, k) => sim(cfgs[k], L(res.S[k])));
+  const tb = b.reduce((x, y) => x + y.total, 0), ta = a.reduce((x, y) => x + y.total, 0);
+  const added = res.S.flat().filter(i => !items[i].day).length, dropped = res.out.filter(i => items[i].day);
+  const head = added || dropped.length ? `<small>${dropped.length ? '重新排好了' : `新排進 ${added} 個地方`}，總共開車</small><b>${dur(ta)}</b><span>分成 ${res.S.filter(s => s.length).length} 天，相近的排在一起</span>`
+    : tb - ta >= 1 ? `<small>${day ? '這天' : `${nd} 天總共`}少開</small><b>${dur(tb - ta)}</b><span>${dur(tb)} → ${dur(ta)}</span>`
+    : `<small>時間排得更剛好</small><b>開車 ${dur(ta)}</b><span>原本 ${dur(tb)}</span>`;
+  const chain = (s, old) => `<div class="chn${old ? ' old' : ''}">${s.length ? L(s).map(p => `<span>${p.fix ? '🔒 ' : ''}${esc(p.name)}</span>`).join('<i>›</i>') : '<span>沒有安排</span>'}</div>`;
+  const warn = [];
+  a.forEach((x, k) => { x.rows.filter(r => r.late).forEach(r => warn.push(`<b>${esc(r.p.name)}</b> 會晚到 ${dur(r.late)}`)); if (x.rows.length && x.end > cfgs[k].end) warn.push(`<b>第 ${ds[k]} 天</b> 會比預定晚 ${dur(x.end - cfgs[k].end)} 結束`); });
+  if (res.out.length) warn.push(`<b>${res.out.map(i => esc(items[i].name)).join('、')}</b> 放不下，會留在想去清單。把結束時間往後延，或多玩一天就排得進去。`);
+  $('#optBody').innerHTML = `<div class="save">${head}</div>
+    ${ds.map((d, k) => res.S[k].join() === before[k].join() ? '' : `<div class="cmp"><div class="ct"><b>第 ${d} 天</b><span>開車 ${dur(a[k].total)}・${hhmm(a[k].end)} 結束</span></div>${before[k].length ? `<small>原本</small>${chain(before[k], true)}` : ''}<small>建議</small>${chain(res.S[k])}</div>`).join('')}
+    ${warn.length ? `<div class="warn" style="margin:0;border-radius:8px;max-width:none">${warn.join('<br>')}</div>` : ''}
+    <small class="hint" style="margin:0">${a.some(x => x.est) ? '現在連不上車程服務，這次是用直線距離粗估。' : '車程是平常路況的估計，不含塞車。'}</small>`;
+  optPlan = { id, v: {} };
+  const set = (i, d, o) => { optPlan.v[`places.${items[i].id}.day`] = d; optPlan.v[`places.${items[i].id}.ord`] = o; };
+  res.S.forEach((s, k) => s.forEach((i, o) => set(i, ds[k], o)));
+  dropped.forEach(i => set(i, 0, 999));
+  $('#toast').classList.remove('on'); $('#optDlg').showModal();
+}
+$('#optOk').onclick = () => {
+  $('#optDlg').close(); if (!optPlan || optPlan.id !== cur.id) return;
+  const pl = cur.trip.places || {}, v = {}, undo = {};
+  for (const k in optPlan.v) { const [, id, f] = k.split('.'); if (pl[id]) { v[k] = optPlan.v[k]; undo[k] = pl[id][f] ?? 0; } }   // 朋友剛刪掉的就跳過
+  if (!Object.keys(v).length) return;
+  updTrip(v); if (!pday) { pday = 1; render(); }
+  toast('已套用新的順序', '復原', () => { for (const k in undo) if (!cur.trip?.places?.[k.split('.')[1]]) delete undo[k]; if (Object.keys(undo).length) updTrip(undo); });
+};
+
+/* ---------- Google 地圖導航（官方連結，免費） ---------- */
+const gLL = p => p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+const gNav = p => `https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=${encodeURIComponent(gLL(p))}`;
+// 手機瀏覽器一次最多帶 3 個中途點，所以長路線要分段
+function gRoutes(c, list) {
+  const pts = [c.from, ...list, c.to].filter(Boolean), out = [];
+  const legs = pts.length - 1, k = Math.ceil(legs / 4);
+  for (let n = 0; n < k; n++) {
+    const s = pts.slice(Math.round(n * legs / k), Math.round((n + 1) * legs / k) + 1), mid = s.slice(1, -1);
+    out.push(`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(gLL(s[0]))}&destination=${encodeURIComponent(gLL(s.at(-1)))}${mid.length ? '&waypoints=' + encodeURIComponent(mid.map(gLL).join('|')) : ''}`);
+  }
+  return out;
+}
+
+/* ---------- 行程分頁 ---------- */
+function tabPlan(t) {
+  const n = planDays(t);
+  if (!n) return `<section class="card" style="text-align:center"><div style="font-size:40px">🗺️</div><h2 style="margin:6px 0">一起排行程</h2><p class="mut" style="margin:0 0 14px;font-size:15px">把想去的地方丟進來，<br>幫你們排出最少開車的順序。</p><button class="btn" data-act="planSet">開始規劃</button></section>`;
+  if (pday == null || pday > n) {
+    const s = ymd(t.plan.start), k = s ? Math.round((ymd(today()) - s) / 864e5) + 1 : 0;
+    pday = k >= 1 && k <= n ? k : dayList(t, 1).length ? 1 : 0;
+  }
+  const wish = dayList(t, 0), strip = `<div class="days">${Array.from({ length: n }, (_, i) => `<button class="dy" data-act="pday" data-d="${i + 1}" aria-pressed="${pday === i + 1}"><b>第 ${i + 1} 天</b><small>${dayDate(t, i + 1)}</small></button>`).join('')}<button class="dy wish" data-act="pday" data-d="0" aria-pressed="${pday === 0}"><b>想去清單</b><small>${wish.length} 個</small></button></div>
+    <div style="text-align:right;color:var(--mut);height:30px"><button class="link" data-act="planSet">改日期、天數</button></div>`;
+  return strip + (pday ? planDay(t, pday) : planWish(t, wish));
+}
+const letter = i => i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
+function planWish(t, wish) {
+  return `${wish.length ? '<section class="card" style="margin-top:14px"><div class="mapbox" id="mapHost" style="margin:0"></div></section>' : ''}
+  <section class="card"${wish.length ? '' : ' style="margin-top:14px"'}><div class="cardhead"><h2>還沒排進去（${wish.length}）</h2><button class="btn ghost sm" data-act="addPlace" data-d="0">＋ 加景點</button></div>
+    ${wish.length ? wish.map((p, i) => `<div class="st lrow"><span class="dot">${letter(i)}</span><button class="grow" data-act="editPlace" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><small>${p.by ? esc(p.by) + ' 加的・' : ''}待 ${dur(stayOf(p))}${p.fix ? `・<span class="fixt">🔒 ${esc(p.fix)}</span>` : ''}</small></button><button class="navb" data-act="pickDay" data-id="${esc(p.id)}">排進…</button></div>`).join('')
+      : '<p class="empty">大家想去的先丟進來，再一起排進每一天。</p>'}
+    ${placesOf(t).length ? '<button class="btn full" data-act="optAll" style="margin-top:12px">✨ 全部幫我排順路</button>' : ''}</section>`;
+}
+function planDay(t, d) {
+  const list = dayList(t, d), c = dayCfg(t, d), s = sim(c, list), gr = list.length ? gRoutes(c, list) : [], pts = [c.from, ...list, c.to].filter(Boolean);
+  const late = list.length && s.end > c.end ? s.end - c.end : 0;
+  if (lackDrive(pts) && !driveP && Date.now() - driveFail >= 60000) setTimeout(() => loadDrive(pts).then(() => { if (cur.trip && tab === 'plan') render(); }), 0);
+  const loading = s.est && Date.now() - driveFail >= 60000 && lackDrive(pts);
+  const leg = (l, p) => l ? `<div class="leg"><i></i><span>🚗 開車 ${l.est ? '約 ' : ''}${dur(l.m)}${p && parkOf(p) ? `＋停車 ${parkOf(p)} 分` : ''}</span></div>` : '<div class="leg" style="min-height:14px"><i></i></div>';
+  const row = (r, i) => `${leg(r.leg, r.p)}${r.wait >= 15 ? `<div class="leg"><i></i><span>☕ 會早到，有 ${dur(r.wait)} 空檔</span></div>` : ''}<div class="st"><span class="tm">${hhmm(r.at)}</span><span class="dot">${i + 1}</span><button class="grow" data-act="editPlace" data-id="${esc(r.p.id)}"><b>${esc(r.p.name)}</b><small>${r.p.fix ? `<span class="fixt">🔒 固定 ${esc(r.p.fix)}</span>・` : ''}待 ${dur(stayOf(r.p))}${r.late ? `<br><span class="fixt">會晚到 ${dur(r.late)}</span>` : ''}</small></button>${sorting
+    ? `<button class="navb" data-act="mvPlace" data-id="${esc(r.p.id)}" data-v="-1" aria-label="${esc(r.p.name)}往前移" ${i ? '' : 'disabled'}>↑</button><button class="navb" data-act="mvPlace" data-id="${esc(r.p.id)}" data-v="1" aria-label="${esc(r.p.name)}往後移" ${i < list.length - 1 ? '' : 'disabled'}>↓</button>`
+    : `<a class="navb" href="${esc(gNav(r.p))}" target="_blank" rel="noopener" aria-label="導航到${esc(r.p.name)}">導航</a>`}</div>`;
+  return `${pts.length ? `<section class="card" style="margin-top:14px"><div class="mapbox" id="mapHost"${list.length ? '' : ' style="margin:0"'}></div>
+    ${list.length ? `<div class="sumr"><span><small>開車</small><b>${s.est ? '約 ' : ''}${dur(s.total)}</b></span><span><small>景點</small><b>${list.length} 個</b></span><span><small>${c.to ? '回到終點' : '結束'}</small><b${late ? ' class="neg"' : ''}>${hhmm(s.end)}</b></span></div>
+    ${late ? `<p class="err" style="margin:-4px 0 10px">比預定的 ${hhmm(c.end)} 晚 ${dur(late)}</p>` : ''}
+    ${list.length > 1 ? `<button class="btn full" data-act="optDay">✨ 幫我排順路</button>` : ''}
+    ${gr.length ? `<div class="segs">${gr.map((u, i) => `<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">${gr.length === 1 ? '開啟整天路線' : gr.length === 2 ? ['前半段路線', '後半段路線'][i] : `第 ${i + 1} 段路線`} ↗</a>`).join('')}</div>` : ''}
+    <small class="hint">${loading ? '正在算車程…' : s.est ? '車程服務連不上，先用直線距離粗估。' : '車程是平常路況的估計，不含塞車。'}</small>` : ''}</section>` : ''}
+  <section class="card"${pts.length ? '' : ' style="margin-top:14px"'}><div class="cardhead"><h2>第 ${d} 天</h2><span style="display:flex;gap:6px">${list.length > 1 ? `<button class="btn ghost sm" data-act="sortPlace" aria-pressed="${sorting}">${sorting ? '調好了' : '調順序'}</button>` : ''}<button class="btn ghost sm" data-act="addPlace" data-d="${d}">＋ 加景點</button></span></div>
+    <div class="st"><span class="tm">${hhmm(c.go)}</span><span class="dot h">起</span><span class="grow"><b>${c.from ? esc(c.from.name) + ' 出發' : '出發'}</b>${c.from ? '' : '<small>還沒設定出發的地方</small>'}</span><button class="navb" data-act="daySet" data-d="${d}">${c.from ? '改' : '設定'}</button></div>
+    ${s.rows.map(row).join('')}
+    ${list.length && c.to ? `${leg(s.back)}<div class="st"><span class="tm">${hhmm(s.end)}</span><span class="dot h">終</span><span class="grow"><b>回到 ${esc(c.to.name)}</b></span></div>` : ''}
+    ${list.length ? '' : '<p class="empty">這天還沒有安排。加景點，或到想去清單排進來。</p>'}</section>`;
+}
+
+/* ---------- 地圖（OpenStreetMap） ---------- */
+let LF = null, LFp = null, mapEl = null, map = null, mapLayer = null, mapSig = '', pMap = null, pPin = null;
+const needLeaflet = () => LFp ||= (async () => {
+  const b = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/', l = document.createElement('link');
+  l.rel = 'stylesheet'; l.href = b + 'leaflet.css';
+  const css = new Promise((ok, no) => { l.onload = ok; l.onerror = no; }); document.head.append(l);
+  LF = await import(b + 'leaflet-src.esm.js'); await css;
+})().catch(e => { LFp = null; throw e; });
+const tiles = m => LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin', attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
+const pin = (txt, home) => LF.divIcon({ className: 'pinw', html: `<span class="dot${home ? ' h' : ''}">${esc(txt)}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] });
+function drawMap() {
+  const strip = app.querySelector('.days'), on = strip?.querySelector('[aria-pressed=true]:not(.wish)');
+  if (on) strip.scrollLeft = on.offsetLeft - 100;
+  const host = $('#mapHost'); if (!host) return;
+  if (!mapEl) mapEl = document.createElement('div');
+  host.append(mapEl);
+  needLeaflet().then(() => {
+    if (!mapEl.isConnected || !cur.trip) return;
+    if (!map) {
+      map = LF.map(mapEl, { scrollWheelZoom: false, dragging: !matchMedia('(pointer:coarse)').matches });   // 手機單指留給頁面捲動，兩指可以縮放、移動地圖
+      map.attributionControl.setPrefix(false); tiles(map); mapLayer = LF.layerGroup().addTo(map);
+    }
+    map.invalidateSize();
+    const t = cur.trip, c = pday ? dayCfg(t, pday) : {}, list = dayList(t, pday || 0), sig = JSON.stringify([cur.id, pday, c.from, c.to, list.map(p => [p.lat, p.lng, p.name])]);
+    if (sig === mapSig) return;
+    mapSig = sig; mapLayer.clearLayers();
+    const line = [c.from, ...list, list.length ? c.to : null].filter(Boolean), ll = p => [p.lat, p.lng];
+    if (pday && line.length > 1) LF.polyline(line.map(ll), { color: '#d9772b', weight: 3.5, dashArray: '7 6' }).addTo(mapLayer);
+    const mark = (p, txt, home) => LF.marker(ll(p), { icon: pin(txt, home), title: p.name, zIndexOffset: home ? 0 : 500 }).bindPopup(esc(p.name)).addTo(mapLayer);
+    if (c.from) mark(c.from, '起', true);
+    if (c.to && c.from && ptKey(c.to) !== ptKey(c.from)) mark(c.to, '終', true);
+    list.forEach((p, i) => mark(p, pday ? i + 1 : letter(i)));
+    const all = [...line, ...(c.to ? [c.to] : [])];
+    if (all.length) map.fitBounds(all.map(ll), { padding: [26, 26], maxZoom: 15, animate: false });
+  }).catch(e => { console.error(e); if (host.isConnected) host.innerHTML = '<div class="mapmsg">地圖載入不了，行程還是可以照常排。</div>'; mapEl = null; map = null; mapSig = ''; });
+}
+
+/* ---------- 日期天數、每天的起點終點 ---------- */
+let plDays = 2;
+const drawPl = () => { $('#plDays').textContent = plDays; const lost = cur.trip ? placesOf(cur.trip).filter(p => p.day > plDays).length : 0; $('#plHint').textContent = lost ? `減少天數後，後面那幾天的 ${lost} 個景點會回到想去清單。` : ''; };
+function openPlan() { const p = cur.trip.plan || {}; $('#plStart').value = p.start || today(); plDays = planDays(cur.trip) || 2; $('#plErr').textContent = ''; drawPl(); $('#planDlg').showModal(); }
+$('#plMinus').onclick = () => { if (plDays > 1) { plDays--; drawPl(); } };
+$('#plPlus').onclick = () => { if (plDays < 14) { plDays++; drawPl(); } };
+$('#planForm').addEventListener('submit', ev => {
+  ev.preventDefault(); if (!ymd($('#plStart').value)) return $('#plErr').textContent = '請選出發日期';
+  updTrip({ 'plan.start': $('#plStart').value, 'plan.days': plDays }); $('#planDlg').close();
+});
+let dd = null;
+function drawBase() {
+  const prev = dd.d > 1 ? dayCfg(cur.trip, dd.d - 1).to : null, from = dd.from || prev;
+  const row = (k, own, inh, txt) => `<span>${own ? esc(own.name) : inh ? `${esc(inh.name)}<small class="mut" style="display:block;font-size:13px">${txt}</small>` : '<span class="mut">還沒設定</span>'}</span>${own ? `<button type="button" class="link" data-base="${k}" data-clear="1">清掉</button>` : ''}<button type="button" class="navb" data-base="${k}">${own || inh ? '改' : '設定'}</button>`;
+  $('#dFrom').innerHTML = row('from', dd.from, prev, '沿用前一天的終點'); $('#dTo').innerHTML = row('to', dd.to, from, '跟出發的地方一樣');
+}
+function openDay(d) {
+  const c = dayCfg(cur.trip, d); dd = { d, from: isPt(c.raw.from) ? c.raw.from : null, to: isPt(c.raw.to) ? c.raw.to : null };
+  $('#dayDlgT').textContent = `第 ${d} 天的出發和結束`; $('#dGo').value = hhmm(c.go); $('#dEnd').value = hhmm(c.end); $('#dayErr').textContent = '';
+  drawBase(); $('#dayDlg').showModal();
+}
+$('#dayForm').addEventListener('click', e => {
+  const b = e.target.closest('[data-base]'); if (!b) return;
+  if (b.dataset.clear) { dd[b.dataset.base] = null; drawBase(); } else openPlace({ base: b.dataset.base });
+});
+$('#dayForm').addEventListener('submit', ev => {
+  ev.preventDefault(); const go = $('#dGo').value, end = $('#dEnd').value;
+  if (toMin(go) == null || toMin(end) == null) return $('#dayErr').textContent = '請填出發和結束時間';
+  if (toMin(end) <= toMin(go)) return $('#dayErr').textContent = '結束時間要比出發時間晚';
+  updTrip({ ['plan.d.d' + dd.d]: { go, end, from: dd.from, to: dd.to } }); $('#dayDlg').close();
+});
+
+/* ---------- 加景點、改景點（也用來選飯店） ---------- */
+let pe = null;
+const STAYS = [[30, '30 分'], [60, '1 小時'], [90, '1.5 小時'], [120, '2 小時'], [0, '自己填']];
+const nearPt = () => { const t = cur.trip; if (!t) return null; const l = placesOf(t), c = planDays(t) ? dayCfg(t, 1).from : null; return l.at(-1) || c; };
+function openPlace({ id = null, day = 0, base = null }) {
+  const t = cur.trip, p = id ? placesOf(t).find(x => x.id === id) : base ? dd[base] : null; if (id && !p) return;
+  pe = { id, base, old: id ? p : null, lat: p?.lat, lng: p?.lng, addr: p?.addr || '', res: [], seq: 0 };
+  $('#placeT').textContent = base ? (base === 'from' ? '從哪裡出發？' : '最後回到哪裡？') : id ? '改這個景點' : '加一個想去的地方';
+  $('#pOk').textContent = id || base ? '儲存' : '加進去'; $('#pQ').placeholder = base ? '例如：飯店名稱、台南火車站' : '例如：安平樹屋';
+  $('#pQ').value = ''; $('#pRes').innerHTML = ''; $('#pMsg').textContent = ''; $('#pErr').textContent = ''; $('#pFind').disabled = false; $('#pName').value = p?.name || '';
+  $('#pOpts').hidden = !!base; $('#pOpts').style.display = base ? 'none' : 'grid'; $('#pDel').hidden = !id;
+  $('#pBy').hidden = !(id && p.by); $('#pBy').textContent = id && p.by ? p.by + ' 加的' : '';
+  const st = id ? stayOf(p) : 60, own = !STAYS.some(([m]) => m === st);
+  $('#pStay').innerHTML = STAYS.map(([m, l]) => `<label><input type="radio" name="pstay" value="${m}" ${(own ? m === 0 : m === st) ? 'checked' : ''}><span>${l}</span></label>`).join('');
+  $('#pStayN').value = own ? st : ''; $('#pStayN').hidden = !own;
+  const dv = id ? p.day : day;
+  $('#pDaySel').innerHTML = Array.from({ length: planDays(t) + 1 }, (_, i) => `<label><input type="radio" name="pday" value="${i}" ${i === dv ? 'checked' : ''}><span>${i ? `第 ${i} 天` : '先放想去清單'}</span></label>`).join('');
+  const fx = !!(id && p.fix); $('#placeForm').querySelector(`[name=pfix][value="${fx ? 1 : 0}"]`).checked = true; $('#pFixT').value = fx ? p.fix : ''; $('#pFixT').hidden = !fx;
+  const pk = String(id ? parkOf(p) : 10); $('#pPark').value = pk; if (!$('#pPark').value) $('#pPark').value = '10';
+  $('#placeDlg').showModal(); drawPick(true);
+}
+function drawPick(center) {
+  const mine = pe;
+  needLeaflet().then(() => {
+    if (pe !== mine || !$('#placeDlg').open) return;
+    if (!pMap) {
+      $('#pMap').textContent = ''; $('#pMap').classList.remove('mapmsg');
+      pMap = LF.map($('#pMap'), { scrollWheelZoom: true }); pMap.attributionControl.setPrefix(false); tiles(pMap);
+      pMap.on('click', e => { const w = e.latlng.wrap(); pe.lat = w.lat; pe.lng = w.lng; pe.addr = ''; for (const b of $('#pRes').children) b.setAttribute('aria-pressed', 'false'); $('#pErr').textContent = ''; drawPick(false); if (!$('#pName').value) $('#pMsg').textContent = '標好了，在下面幫它取個名字。'; });
+    }
+    pMap.invalidateSize();
+    if (pPin) { pPin.remove(); pPin = null; }
+    if (isPt(pe)) pPin = LF.marker([pe.lat, pe.lng], { icon: pin('📍') }).addTo(pMap);
+    if (center) { const n = isPt(pe) ? pe : nearPt(); n ? pMap.setView([n.lat, n.lng], isPt(pe) ? 16 : 13, { animate: false }) : pMap.setView([23.7, 120.95], 7, { animate: false }); }
+  }).catch(e => { console.error(e); if (!pMap) { $('#pMap').classList.add('mapmsg'); $('#pMap').textContent = '地圖載入不了，請檢查網路。搜尋到的地點還是可以加。'; } });
+}
+function pickRes(i) {
+  const r = pe.res[i]; if (!r) return;
+  const was = pe.auto; Object.assign(pe, { lat: r.lat, lng: r.lng, addr: r.addr, auto: r.name });
+  if (r.name && (!$('#pName').value || $('#pName').value === was || !pe.id)) $('#pName').value = r.name.slice(0, 40);
+  [...$('#pRes').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#pErr').textContent = ''; $('#pMsg').textContent = ''; drawPick(true);
+}
+// 可以直接貼 Google 地圖的完整網址，或長按地圖複製的座標
+function parseSpot(s) {
+  const m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(s) || /[?&](?:q|query|destination|ll)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i.exec(s) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(s) || /^\(?\s*(-?\d+\.\d+)\s*[,，]\s*(-?\d+\.\d+)\s*\)?$/.exec(s);
+  if (!m || Math.abs(m[1]) > 85 || Math.abs(m[2]) > 180) return null;
+  let name = ''; const n = /\/place\/([^/@?]+)/.exec(s); if (n) try { name = decodeURIComponent(n[1].replace(/\+/g, ' ')); } catch {}
+  return { lat: +m[1], lng: +m[2], name: /^[\d.,\s°'"NSEW]+$/.test(name) ? '' : name, addr: '' };
+}
+async function findPlace() {
+  const s = $('#pQ').value.trim(), mine = pe, msg = $('#pMsg'); if (!s || $('#pFind').disabled) return;
+  const show = l => { mine.res = l; $('#pRes').innerHTML = l.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${esc(r.name)}</b>${r.addr ? `<small>${esc(r.addr)}</small>` : ''}</button>`).join(''); };
+  const spot = parseSpot(s);
+  if (spot) { show([{ ...spot, name: spot.name || '貼上的位置', }]); mine.res[0].name = spot.name; pickRes(0); if (!spot.name) msg.textContent = '找到位置了，在下面幫它取個名字。'; return; }
+  if (/^https?:\/\//.test(s)) { show([]); return msg.textContent = '這種短網址讀不到位置。請在 Google 地圖長按那個點，複製座標（像 22.9972, 120.2027）貼過來。'; }
+  $('#pFind').disabled = true; msg.textContent = '搜尋中…'; show([]);
+  const n = nearPt(), get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), referrerPolicy: 'strict-origin-when-cross-origin' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  let l = [], bad = 0;
+  try {
+    const j = await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=zh-TW,zh&q=${encodeURIComponent(s)}${n ? `&viewbox=${[n.lng - .4, n.lat + .4, n.lng + .4, n.lat - .4].map(x => x.toFixed(2)).join()}` : ''}`);
+    l = j.map(x => { const a = String(x.display_name || '').split(',').map(y => y.trim()); return { lat: +x.lat, lng: +x.lon, name: x.name || a[0], addr: a.slice(1).filter(y => !/^[\d-]+$/.test(y)).slice(-4).reverse().filter(y => !/^[臺台]灣$/.test(y)).join(' ') }; });
+  } catch (e) { console.warn(e); bad++; }
+  if (!l.length) try {
+    const j = await get(`https://photon.komoot.io/api/?limit=8&q=${encodeURIComponent(s)}${n ? `&lat=${n.lat.toFixed(2)}&lon=${n.lng.toFixed(2)}` : ''}`);
+    l = j.features.map(x => ({ lat: x.geometry.coordinates[1], lng: x.geometry.coordinates[0], name: x.properties.name || x.properties.street || s, addr: [x.properties.country, x.properties.city || x.properties.county, x.properties.district].filter(Boolean).join(' ') }));
+  } catch (e) { console.warn(e); bad++; }
+  if (pe !== mine) return;
+  $('#pFind').disabled = false;
+  const seen = []; l = l.filter(isPt).filter(r => !seen.some(o => o.name === r.name && Math.hypot(o.lat - r.lat, o.lng - r.lng) < .006) && seen.push(r)).slice(0, 5);
+  show(l); msg.textContent = l.length ? '' : bad === 2 ? '搜尋連不上，等一下再試，或直接點地圖標位置。' : '找不到。換個名稱試試，或直接點地圖標位置。小店常常查不到，也可以貼 Google 地圖的座標。';
+  if (l.length) pickRes(0);
+}
+$('#pFind').onclick = findPlace;
+$('#pQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) { e.target.blur(); findPlace(); } } });
+$('#pRes').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pickRes(+b.dataset.i); });
+$('#placeForm').addEventListener('change', e => {
+  if (e.target.name === 'pstay') { $('#pStayN').hidden = e.target.value !== '0'; if (e.target.value === '0') $('#pStayN').focus(); }
+  if (e.target.name === 'pfix') $('#pFixT').hidden = e.target.value !== '1';
+});
+$('#placeForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const f = $('#placeForm'), err = $('#pErr'), name = $('#pName').value.trim(), val = n => f.querySelector(`[name=${n}]:checked`)?.value;
+  if (!isPt(pe)) return err.textContent = '還沒選位置：搜尋後點一個結果，或直接點地圖';
+  if (!name) return err.textContent = '幫這個地方取個名字';
+  if (pe.base) { dd[pe.base] = { name, lat: pe.lat, lng: pe.lng }; $('#placeDlg').close(); return drawBase(); }
+  const stay = +val('pstay') || Math.round(+$('#pStayN').value), day = +val('pday') || 0, fix = val('pfix') === '1' ? $('#pFixT').value : null;
+  if (!(stay >= 5 && stay <= 1440)) return err.textContent = '想待多久請填 5 到 1440 分鐘';
+  if (val('pfix') === '1' && toMin(fix) == null) return err.textContent = '請填固定的時間';
+  const o = pe.old, id = pe.id || 'x' + rand(10);
+  updTrip({ ['places.' + id]: { name, addr: pe.addr || '', lat: pe.lat, lng: pe.lng, stay, day, fix, park: +$('#pPark').value, ord: o && o.day === day ? o.ord ?? 0 : nextOrd(cur.trip, day), by: o ? o.by || null : myName(), at: o?.at || Date.now() } });
+  $('#placeDlg').close(); if (!o) toast(day ? `已加進第 ${day} 天` : '已加進想去清單');
+});
+$('#pDel').onclick = () => {
+  const { id } = pe, keep = cur.trip.places[id]; $('#placeDlg').close(); updTrip({ ['places.' + id]: null });
+  toast(`已刪除「${keep.name}」`, '復原', () => updTrip({ ['places.' + id]: keep }));
+};
+function pickDay(id) {
+  const p = placesOf(cur.trip).find(x => x.id === id); if (!p) return;
+  $('#pickT').textContent = `「${p.name}」排進哪一天？`;
+  $('#pickL').innerHTML = Array.from({ length: planDays(cur.trip) }, (_, i) => `<button type="button" class="btn ghost" data-pick="${i + 1}">第 ${i + 1} 天（${dayDate(cur.trip, i + 1)}）・${dayList(cur.trip, i + 1).length} 個景點</button>`).join('');
+  $('#pickL').onclick = e => {
+    const d = +e.target.closest('[data-pick]')?.dataset.pick; if (!d) return;
+    $('#pickDlg').close(); updTrip({ [`places.${id}.day`]: d, [`places.${id}.ord`]: nextOrd(cur.trip, d) }); toast(`已排進第 ${d} 天`, '去看看', () => { pday = d; render(); });
+  };
+  $('#pickDlg').showModal();
+}
+function movePlace(id, v) {
+  const l = dayList(cur.trip, pday), i = l.findIndex(p => p.id === id), j = i + v; if (i < 0 || j < 0 || j >= l.length) return;
+  [l[i], l[j]] = [l[j], l[i]]; updTrip(Object.fromEntries(l.map((p, k) => [`places.${p.id}.ord`, k])));
 }
 
 /* ---------- 使用名單（管理者） ---------- */
@@ -956,7 +1504,7 @@ $('#tripForm').addEventListener('submit', async ev => {
     const ids = new Set(people.map(p => p.id));
     if (cur.exps.some(e => !ids.has(e.payer) || (e.members || []).some(m => !ids.has(m))))
       return err.textContent = '被移除的人還有支出紀錄（包含「最近刪除」裡的），請先修改或永久刪除那些支出';
-    run(be.sDoc('trips/' + cur.id, { ...cur.trip, name, people }));
+    run(be.uDoc('trips/' + cur.id, { name, people }));   // 只改這兩項，才不會蓋掉朋友剛加的景點
     if (pic.changed && (pic.data || cur.trip.cover)) run(saveCover(cur.id, pic.data));
     $('#tripDlg').close(); return;
   }
@@ -1178,6 +1726,16 @@ document.addEventListener('click', async ev => {
   }
   else if (a === 'iam') run(be.mDoc(`users/${me.uid}/trips/${cur.id}`, { name: cur.trip.name, me: el.dataset.p || null }));
   else if (a === 'tab') { tab = el.dataset.k; render(); scrollTo(0, 0); }
+  else if (a === 'planSet') openPlan();
+  else if (a === 'pday') { pday = +el.dataset.d; sorting = false; render(); }
+  else if (a === 'addPlace') openPlace({ day: +el.dataset.d });
+  else if (a === 'editPlace') openPlace({ id: el.dataset.id });
+  else if (a === 'pickDay') pickDay(el.dataset.id);
+  else if (a === 'daySet') openDay(+el.dataset.d);
+  else if (a === 'sortPlace') { sorting = !sorting; render(); }
+  else if (a === 'mvPlace') movePlace(el.dataset.id, +el.dataset.v);
+  else if (a === 'optDay') optimize(pday);
+  else if (a === 'optAll') optimize(0);
   else if (a === 'mine') { fMine = !fMine; render(); }
   else if (a === 'clearF') { resetFilters(); render(); }
   else if (a === 'unallow') {
