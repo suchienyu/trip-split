@@ -1,0 +1,12 @@
+這個資料夾是旅遊記帳用的台灣店家資料。
+
+來源：Overture Maps Foundation，places，2026-12-16.0 版 (https://overturemaps.org)
+內容主要來自 Meta，另有 Foursquare、AllThePlaces、Microsoft 等。
+授權：
+- CDLA-Permissive-2.0  https://cdla.dev/permissive-2-0/
+- Apache-2.0（Foursquare 的部分） https://www.apache.org/licenses/LICENSE-2.0
+
+已修改：只留台灣的餐飲、景點、住宿、商店、交通地點；去掉電話、網站等欄位；
+合併重複店家；把英文拼音地址轉回中文路名（自動推算，可能有誤）；依縣市分檔。
+index.json 的縣市界線簡化自 OpenStreetMap，© OpenStreetMap contributors，ODbL 1.0。
+https://www.openstreetmap.org/copyright

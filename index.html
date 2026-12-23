@@ -281,6 +281,15 @@ dialog form{padding:20px;display:grid;gap:14px}
 .res small{display:block;color:var(--mut);font-size:13px}
 .srch{display:flex;gap:8px}
 .srch .btn{flex:none}
+.pqh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.f .pqh label{margin:0}
+.f .pqh select{width:auto;max-width:62%;min-height:40px;padding:4px 10px;font-size:15px}
+.res em{font-style:normal;color:var(--pos);font-weight:700;margin-right:6px}
+.alt{border:1.5px dashed var(--line);border-radius:8px;padding:2px 12px;margin-top:10px;font-size:14px}
+.alt summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--pos);font-weight:700;list-style:none}
+.alt summary::-webkit-details-marker{display:none}
+.alt ol{margin:0 0 10px;padding-left:20px;line-height:1.7}
+.alt .bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .baser{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:6px 6px 6px 12px;min-height:48px}
 .baser span{flex:1;overflow-wrap:anywhere}
 .save{background:light-dark(#d9efe4,#26443a);color:light-dark(#1f5a43,#bfead3);border-radius:8px;text-align:center;padding:12px}
@@ -376,11 +385,14 @@ dialog form{padding:20px;display:grid;gap:14px}
 
 <dialog id="placeDlg"><form id="placeForm" method="dialog">
   <div class="dh"><h2 id="placeT">加一個想去的地方</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
-  <div class="f"><label for="pQ">搜尋地點</label>
+  <div class="f"><div class="pqh"><label for="pQ">搜尋地點</label><select id="pCty" aria-label="在哪個縣市找" hidden></select></div>
     <div class="srch"><input id="pQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="例如：安平樹屋"><button type="button" class="btn" id="pFind">搜尋</button></div>
     <div class="res" id="pRes"></div>
-    <small id="pMsg" role="status"></small></div>
-  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">找不到店家，或位置不準，直接點地圖標位置。</small></div>
+    <small id="pMsg" role="status"></small>
+    <details class="alt" id="pAlt"><summary>找不到這家店？</summary>
+      <ol><li>去 Google 地圖打開那家店</li><li>點一下地址附近的代碼（像 X5QX+2R 台南市）複製</li><li>回來按「貼上代碼」</li></ol>
+      <div class="bt"><button type="button" class="navb" id="pGo">去 Google 地圖找 ↗</button><button type="button" class="navb" id="pPaste">貼上代碼</button></div></details></div>
+  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">位置不準的話，直接點地圖標位置。<span id="pSrc" hidden>店家資料：Overture Maps</span></small></div>
   <div class="f"><label for="pName">名稱</label><input id="pName" maxlength="40" placeholder="例如：巷口牛肉湯"></div>
   <div id="pOpts" style="display:grid;gap:14px">
     <div><span class="fl">想待多久</span><div class="seg" id="pStay"></div>
@@ -1313,7 +1325,7 @@ function openPlace({ id = null, day = 0, base = null }) {
   $('#pDaySel').innerHTML = Array.from({ length: planDays(t) + 1 }, (_, i) => `<label><input type="radio" name="pday" value="${i}" ${i === dv ? 'checked' : ''}><span>${i ? `第 ${i} 天` : '先放想去清單'}</span></label>`).join('');
   const fx = !!(id && p.fix); $('#placeForm').querySelector(`[name=pfix][value="${fx ? 1 : 0}"]`).checked = true; $('#pFixT').value = fx ? p.fix : ''; $('#pFixT').hidden = !fx;
   const pk = String(id ? parkOf(p) : 10); $('#pPark').value = pk; if (!$('#pPark').value) $('#pPark').value = '10';
-  $('#placeDlg').showModal(); drawPick(true);
+  $('#pAlt').open = false; $('#placeDlg').showModal(); drawPick(true); drawCty();
 }
 function drawPick(center) {
   const mine = pe;
@@ -1343,32 +1355,170 @@ function parseSpot(s) {
   let name = ''; const n = /\/place\/([^/@?]+)/.exec(s); if (n) try { name = decodeURIComponent(n[1].replace(/\+/g, ' ')); } catch {}
   return { lat: +m[1], lng: +m[2], name: /^[\d.,\s°'"NSEW]+$/.test(name) ? '' : name, addr: '' };
 }
+/* ---------- 台灣店家資料：放在自己網站的 places 資料夾，打字時只在手機上比對，不會傳出去 ---------- */
+const shops = { idx: null, data: {} };
+const nz = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/臺/g, '台').replace(/[^\p{L}\p{N}]/gu, '');
+const SPOTS = { nwt: '九份 淡水 烏來 平溪 野柳 十分', nan: '日月潭 清境 埔里 合歡山 溪頭', cyi: '阿里山', hua: '太魯閣 玉里 瑞穗', ila: '礁溪 羅東 蘇澳 頭城', ttt: '綠島 蘭嶼 池上 知本 鹿野', pif: '墾丁 小琉球 恆春', tnn: '安平', khh: '旗津 美濃', lie: '馬祖 南竿 北竿 東引', tpe: '北投 西門町', cha: '鹿港', yun: '斗六 北港', mia: '三義 南庄' };
+const jget = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+const loadIdx = () => shops.idx ||= jget('places/index.json').then(j => j.c.map(c => ({ ...c, base: nz(c.n).replace(/(市|縣).*$/, '') }))).catch(e => { shops.idx = null; throw e; });
+const loadCty = k => shops.data[k] ||= jget(`places/${k}.json`).then(s => s.split('\n').map(l => { const [n, a, t, o] = l.split('\t'); return { name: n, addr: a, t: t[0], lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(n), d: nz(a) }; })).catch(e => { delete shops.data[k]; throw e; });
+const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [d, e] = r[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
+const ctyAt = (idx, p) => idx.find(c => c.p.some(r => inRing(p.lng, p.lat, r)));
+const farKm = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 102);
+function guessCty(idx) {
+  const n = nearPt(); if (n) return ctyAt(idx, n)?.k || (idx.some(c => farKm(n, { lat: c.c[0], lng: c.c[1] }) < 60) ? '' : 'x');
+  const t = nz(cur.trip?.name), hit = idx.find(c => t.includes(c.base)) || idx.find(c => (SPOTS[c.k] || '').split(' ').some(w => w && t.includes(w)));
+  return hit?.k || '';
+}
+// 「台南 永樂」「台南市民族路三段」這種開頭有縣市的，自動換到那個縣市
+function splitCty(idx, s) {
+  const w = s.normalize('NFKC').replace(/臺/g, '台').trim().split(/\s+/); let k = '';
+  const out = w.map(x => {
+    for (const c of idx) for (const b of c.k === 'lie' ? ['連江', '馬祖'] : [c.base]) {
+      if (x === b || x === b + '市' || x === b + '縣') { k = c.k; return ''; }
+      if (x.startsWith(b + '市') || x.startsWith(b + '縣')) { k = c.k; return x.slice(b.length + 1); }
+    }
+    return x;
+  }).filter(Boolean);
+  return { k, words: out };
+}
+const subseq = (q, s) => { if (!s.includes(q.slice(0, 2))) return false; let i = 0; for (const ch of s.slice(s.indexOf(q.slice(0, 2)))) if (ch === q[i] && ++i === q.length) return true; return false; };
+function matchShops(rows, words, near, max = 6) {
+  const ws = words.map(nz).filter(Boolean), q = ws.join(''); if (q.length < 2) return [];
+  const road = q.replace(/^[^區鄉鎮]{1,3}[區鄉鎮]/, ''), run = fuzzy => {
+    const hit = [];
+    rows.forEach((r, i) => {
+      const s = r.s; let k = -1;
+      if (fuzzy) { if (s.length <= q.length + 8 && subseq(q, s)) k = 4; }
+      else if (s === q) k = 0; else if (s.startsWith(q)) k = 1; else if (s.includes(q)) k = 2; else if (ws.length > 1 && ws.every(w => s.includes(w) || r.d.includes(w))) k = 3; else if (road.length > 3 && /[路街道巷號]/.test(road) && r.d.includes(road)) k = 4;
+      if (k >= 0) hit.push([k * 100 + (near ? Math.min(farKm(near, r), 60) : 0) + i / rows.length * 5 + (r.t === 'x' ? 3 : 0), r]);
+    });
+    return hit.sort((a, b) => a[0] - b[0]).slice(0, max).map(([v, r]) => ({ name: r.name, addr: r.addr, lat: r.lat, lng: r.lng, t: r.t, rank: v / 100 | 0 }));
+  };
+  const l = run(false); return l.length || q.length < 3 ? l : run(true);
+}
+const KIND = { f: '吃喝', s: '景點', h: '住宿', b: '商店', t: '交通' };
+/* Google 地圖的 Plus Code（像 X5QX+2R 台南市）自己換算成座標 */
+const OLC = '23456789CFGHJMPQRVWX', OLC_RE = /(?:^|\s)([23456789CFGHJMPQRVWX]{4}|[23456789CFGHJMPQRVWX]{8})\+([23456789CFGHJMPQRVWX]{2,3})(?=$|[\s,，])/i;
+function olcAt(code) {
+  const c = code.replace('+', '').toUpperCase(); let la = 0, lo = 0, sz = 20;
+  for (let i = 0; i < 10; i += 2) { la += OLC.indexOf(c[i]) * sz; lo += OLC.indexOf(c[i + 1]) * sz; if (i < 8) sz /= 20; }
+  let h = sz, w = sz; if (c[10]) { const v = OLC.indexOf(c[10]); h = sz / 5; w = sz / 4; la += (v / 4 | 0) * h; lo += v % 4 * w; }
+  return { lat: la - 90 + h / 2, lng: lo - 180 + w / 2 };
+}
+function olcNear(short, ref, c) {
+  // 前 4 碼省略了，用參考點把它補回來：一格 1 度，找參考點附近的格子
+  const all = [], y0 = Math.floor(ref.lat), x0 = Math.floor(ref.lng), enc = (y, x) => { const a = y + 90, b = x + 180; return OLC[a / 20 | 0] + OLC[b / 20 | 0] + OLC[a % 20] + OLC[b % 20]; };
+  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) all.push(olcAt(enc(y0 + i, x0 + j) + short));
+  // 有縣市就挑落在縣市裡的那格，邊緣的挑離縣市界線最近的
+  const far = p => !c ? farKm(ref, p) : ctyAt([c], p) ? 0 : Math.min(...c.p.flat().map(([x, y]) => farKm(p, { lat: y, lng: x })));
+  return all.map(p => [far(p), p]).sort((a, b) => a[0] - b[0])[0][1];
+}
+async function drawCty() {
+  const mine = pe, el = $('#pCty'); el.hidden = $('#pSrc').hidden = true;
+  try {
+    const idx = await loadIdx(); if (pe !== mine) return;
+    el.innerHTML = '<option value="">選縣市</option>' + idx.map(c => `<option value="${c.k}">${esc(c.n)}</option>`).join('') + '<option value="x">國外、其他地方</option>';
+    let last = ''; try { last = localStorage.getItem('tripsplit.cty.' + cur.id) || ''; } catch {}
+    el.value = last || guessCty(idx); if (el.selectedIndex < 0) el.value = '';
+    el.hidden = $('#pSrc').hidden = false; if (el.value && el.value !== 'x') loadCty(el.value).catch(() => {});
+  } catch (e) { console.warn(e); }
+}
+const setCty = k => { $('#pCty').value = k; try { localStorage.setItem('tripsplit.cty.' + cur.id, k); } catch {} };
+const showRes = l => { pe.res = l; $('#pRes').innerHTML = l.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${esc(r.name)}</b>${r.addr || KIND[r.t] ? `<small>${KIND[r.t] ? `<em>${KIND[r.t]}</em>` : ''}${esc(r.addr)}</small>` : ''}</button>`).join(''); };
+// 在店家資料裡找；沒有這個資料夾、選國外、還沒選縣市時回傳 null
+async function findShops(s) {
+  if ($('#pCty').hidden) return null;
+  const idx = await loadIdx(), { k, words } = splitCty(idx, s); if (k && k !== $('#pCty').value) setCty(k);
+  const c = idx.find(x => x.k === $('#pCty').value); if (!c || !words.length) return null;
+  const rows = await loadCty(c.k), n = nearPt();
+  return matchShops(rows, words, n && ctyAt(idx, n) === c ? n : null);
+}
+const isCode = s => parseSpot(s) || OLC_RE.test(s) || /^https?:\/\//.test(s);
+let liveT = 0;
+async function liveFind() {
+  const s = $('#pQ').value.trim(), mine = pe, seq = ++pe.seq, msg = $('#pMsg'); if ($('#pFind').disabled) return;
+  if (isCode(s)) return findPlace();
+  if (nz(s).length < 2) { showRes([]); msg.textContent = ''; return; }
+  mine.want = s;
+  if (!$('#pCty').hidden && !$('#pCty').value) msg.textContent = '先選縣市，打字就會跳出店名。';
+  const wait = setTimeout(() => { if (pe === mine && seq === mine.seq) msg.textContent = '載入店家資料…'; }, 300);
+  let l; try { l = await findShops(s); } catch (e) { console.warn(e); }
+  clearTimeout(wait); if (pe !== mine || seq !== mine.seq) return;
+  if (!l) { showRes([]); if ($('#pCty').value || msg.textContent === '載入店家資料…') msg.textContent = '按「搜尋」找這個地方。'; return; }
+  showRes(l); msg.textContent = l.length ? '點一個就會標好位置。沒有你要的，再按「搜尋」。' : '按「搜尋」再找找看。';
+}
+async function findCode(s) {
+  const mine = pe, m = OLC_RE.exec(s), msg = $('#pMsg'), code = m[1] + '+' + m[2]; let p;
+  if (m[1].length === 8) p = olcAt(code);
+  else {
+    const place = s.replace(OLC_RE, ' ').replace(/[,，]/g, ' ').trim(); let ref = null, c = null; showRes([]); msg.textContent = '搜尋中…';
+    try {
+      const idx = await loadIdx(), w = nz(place); c = idx.find(x => w.includes(x.base)) || (place ? null : idx.find(x => x.k === $('#pCty').value));
+      if (c) ref = { lat: c.c[0], lng: c.c[1] };
+    } catch (e) { console.warn(e); }
+    if (!ref && place) try { const j = await jget('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(place)); if (j[0]) ref = { lat: +j[0].lat, lng: +j[0].lon }; } catch (e) { console.warn(e); }
+    ref ||= place ? null : nearPt(); if (pe !== mine) return;
+    if (!ref) return msg.textContent = place ? '查不到代碼後面的地名，等一下再試，或直接點地圖標位置。' : '代碼後面要有地名，像「X5QX+2R 台南市」，再貼一次。';
+    p = olcNear(code, ref, c);
+  }
+  if (pe !== mine) return;
+  showRes([{ ...p, name: '貼上的位置', addr: s.slice(0, 40) }]); const had = $('#pName').value.trim(); mine.res[0].addr = ''; mine.res[0].name = had && had !== mine.auto ? '' : mine.want || ''; pickRes(0);
+  msg.textContent = $('#pName').value ? '找到位置了，看看地圖和名稱對不對。' : '找到位置了，在下面幫它取個名字。';
+}
 async function findPlace() {
   const s = $('#pQ').value.trim(), mine = pe, msg = $('#pMsg'); if (!s || $('#pFind').disabled) return;
-  const show = l => { mine.res = l; $('#pRes').innerHTML = l.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${esc(r.name)}</b>${r.addr ? `<small>${esc(r.addr)}</small>` : ''}</button>`).join(''); };
+  const show = showRes; clearTimeout(liveT); mine.seq++;
+  if (OLC_RE.test(s) && !parseSpot(s)) return findCode(s);
   const spot = parseSpot(s);
   if (spot) { show([{ ...spot, name: spot.name || '貼上的位置', }]); mine.res[0].name = spot.name; pickRes(0); if (!spot.name) msg.textContent = '找到位置了，在下面幫它取個名字。'; return; }
   if (/^https?:\/\//.test(s)) { show([]); return msg.textContent = '這種短網址讀不到位置。請在 Google 地圖長按那個點，複製座標（像 22.9972, 120.2027）貼過來。'; }
-  $('#pFind').disabled = true; msg.textContent = '搜尋中…'; show([]);
-  const n = nearPt(), get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), referrerPolicy: 'strict-origin-when-cross-origin' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  mine.want = s; $('#pFind').disabled = true; msg.textContent = '搜尋中…';
+  let own = []; try { own = await findShops(s) || []; } catch (e) { console.warn(e); }
+  if (pe !== mine) return;
+  show(own); let ctr = null; try { const c = (await loadIdx()).find(x => x.k === $('#pCty').value); if (c && !$('#pCty').hidden) ctr = { lat: c.c[0], lng: c.c[1] }; } catch {}
+  const near = nearPt(), n = ctr && !(near && farKm(near, ctr) < 60) ? ctr : near, get = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), referrerPolicy: 'strict-origin-when-cross-origin' }); if (!r.ok) throw new Error(r.status); return r.json(); };
   let l = [], bad = 0;
   try {
     const j = await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=zh-TW,zh&q=${encodeURIComponent(s)}${n ? `&viewbox=${[n.lng - .4, n.lat + .4, n.lng + .4, n.lat - .4].map(x => x.toFixed(2)).join()}` : ''}`);
     l = j.map(x => { const a = String(x.display_name || '').split(',').map(y => y.trim()); return { lat: +x.lat, lng: +x.lon, name: x.name || a[0], addr: a.slice(1).filter(y => !/^[\d-]+$/.test(y)).slice(-4).reverse().filter(y => !/^[臺台]灣$/.test(y)).join(' ') }; });
   } catch (e) { console.warn(e); bad++; }
-  if (!l.length) try {
+  if (!l.length && !own.length) try {
     const j = await get(`https://photon.komoot.io/api/?limit=8&q=${encodeURIComponent(s)}${n ? `&lat=${n.lat.toFixed(2)}&lon=${n.lng.toFixed(2)}` : ''}`);
     l = j.features.map(x => ({ lat: x.geometry.coordinates[1], lng: x.geometry.coordinates[0], name: x.properties.name || x.properties.street || s, addr: [x.properties.country, x.properties.city || x.properties.county, x.properties.district].filter(Boolean).join(' ') }));
   } catch (e) { console.warn(e); bad++; }
   if (pe !== mine) return;
   $('#pFind').disabled = false;
-  const seen = []; l = l.filter(isPt).filter(r => !seen.some(o => o.name === r.name && Math.hypot(o.lat - r.lat, o.lng - r.lng) < .006) && seen.push(r)).slice(0, 5);
-  show(l); msg.textContent = l.length ? '' : bad === 2 ? '搜尋連不上，等一下再試，或直接點地圖標位置。' : '找不到。換個名稱試試，或直接點地圖標位置。小店常常查不到，也可以貼 Google 地圖的座標。';
+  const seen = []; const key = nz(s), same = r => key.endsWith(nz(r.name));
+  // 已選縣市又沒有同名的，不相干的遠地結果就不要跳出來
+  if (ctr && !own.length) l = l.filter(r => farKm(ctr, r) < 90 && (/[路街巷號]/.test(s) || s.split(/\s+/).some(w => nz(r.name).includes(nz(w).slice(0, 2)))));
+  l = [...own.filter(r => !r.rank), ...l.filter(same), ...own.filter(r => r.rank === 1), ...l.filter(r => !same(r)), ...own.filter(r => r.rank > 1)].filter(isPt).filter(r => !seen.some(o => o.name === r.name && Math.hypot(o.lat - r.lat, o.lng - r.lng) < .006) && seen.push(r)).slice(0, 7);
+  show(l); msg.textContent = l.length ? '' : bad === 2 ? '搜尋連不上，等一下再試，或直接點地圖標位置。' : '找不到。換個名稱試試，或照下面的方法從 Google 地圖貼過來。'; if (!l.length) $('#pAlt').open = true;
   if (l.length) pickRes(0);
 }
 $('#pFind').onclick = findPlace;
+$('#pQ').addEventListener('input', e => { if (e.isComposing) return; clearTimeout(liveT); liveT = setTimeout(liveFind, 160); });
+$('#pQ').addEventListener('compositionend', () => { clearTimeout(liveT); liveT = setTimeout(liveFind, 160); });
+$('#pCty').addEventListener('change', e => { setCty(e.target.value); if (e.target.value && e.target.value !== 'x') loadCty(e.target.value).catch(() => {}); $('#pMsg').textContent = ''; liveFind(); });
+$('#pGo').onclick = () => {
+  const q = $('#pQ').value.trim(), w = q && !isCode(q) ? q : pe.want || $('#pName').value.trim(), c = $('#pCty'), city = !c.hidden && c.value && c.value !== 'x' ? c.selectedOptions[0].text.replace(/（.*/, '') : '';
+  if (!w) { $('#pMsg').textContent = '先在上面打店名，再去 Google 地圖找。'; return $('#pQ').focus(); }
+  pe.want = w; window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(city && !nz(w).includes(nz(city).replace(/[市縣]$/, '')) ? w + ' ' + city : w), '_blank', 'noopener');
+};
+$('#pPaste').onclick = async () => {
+  const mine = pe; let s = ''; try { s = (await navigator.clipboard.readText()).trim(); } catch (e) { console.warn(e); }
+  if (pe !== mine) return;
+  if (!s) { $('#pQ').value = ''; $('#pQ').focus(); return $('#pMsg').textContent = '請長按上面的搜尋欄，選「貼上」。'; }
+  if (!isCode(s)) return $('#pMsg').textContent = '複製到的不是代碼。要像「X5QX+2R 台南市」這樣，再複製一次。';
+  $('#pQ').value = s; findPlace();
+};
 $('#pQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) { e.target.blur(); findPlace(); } } });
-$('#pRes').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pickRes(+b.dataset.i); });
+// 點了就收起其他結果，地圖才看得到；再點一次可以換別家
+$('#pRes').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return; const all = [...$('#pRes').children];
+  if (all.some(x => x.hidden)) { all.forEach(x => x.hidden = false); return $('#pMsg').textContent = ''; }
+  pickRes(+b.dataset.i); if (all.length > 1) { all.forEach(x => x.hidden = x !== b); $('#pMsg').textContent = '標好了，看看地圖對不對。要換別家，再點一次店名。'; }
+});
 $('#placeForm').addEventListener('change', e => {
   if (e.target.name === 'pstay') { $('#pStayN').hidden = e.target.value !== '0'; if (e.target.value === '0') $('#pStayN').focus(); }
   if (e.target.name === 'pfix') $('#pFixT').hidden = e.target.value !== '1';
