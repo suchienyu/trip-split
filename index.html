@@ -1355,26 +1355,44 @@ function parseSpot(s) {
   let name = ''; const n = /\/place\/([^/@?]+)/.exec(s); if (n) try { name = decodeURIComponent(n[1].replace(/\+/g, ' ')); } catch {}
   return { lat: +m[1], lng: +m[2], name: /^[\d.,\s°'"NSEW]+$/.test(name) ? '' : name, addr: '' };
 }
-/* ---------- 台灣店家資料：放在自己網站的 places 資料夾，打字時只在手機上比對，不會傳出去 ---------- */
+/* ---------- 店家資料：台灣放在 places、日本放在 places-jp 資料夾，打字時只在手機上比對，不會傳出去 ---------- */
 const shops = { idx: null, data: {} };
-const nz = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/臺/g, '台').replace(/[^\p{L}\p{N}]/gu, '');
+// 日文漢字和繁體寫法不同的，統一成同一個字；平假名統一成片假名，打「淺草寺」才找得到「浅草寺」
+const FOLD = {}; for (const p of '臺台 沢澤 広廣 国國 浅淺 渋澀 渉涉 寿壽 気氣 駅驛 竜龍 辺邊 邉邊 浜濱 桜櫻 宝寶 焼燒 麺麵 鶏雞 鷄雞 鉄鐵 豊豐 芸藝 円圓 栄榮 絵繪 学學 会會 静靜 県縣 応應 黒黑 斎齋 斉齊 蔵藏 伝傳 来來 対對 観觀 関關 仏佛 払拂 独獨 済濟 滝瀧 湾灣 変變 従從 徳德 恵惠 恋戀 戸戶 歩步 毎每 霊靈 塩鹽 醤醬 醸釀 麦麥 黄黃 点點 歯齒 亀龜 児兒 亜亞 仮假 価價 両兩 双雙 図圖 団團 囲圍 壊壞 圧壓 単單 厳嚴 増增 姫姬 実實 寛寬 将將 専專 写寫 島島 嶋島 嶌島 﨑崎 岳嶽 巌巖 帯帶 廃廢 庁廳 弥彌 弾彈 径徑 懐懷 択擇 数數 断斷 暁曉 昼晝 条條 楽樂 楼樓 枢樞 様樣 横橫 検檢 欧歐 歴歷 帰歸 残殘 渓溪 浄淨 涙淚 温溫 満滿 潜潛 湿濕 炉爐 狭狹 献獻 産產 画畫 当當 畳疊 発發 盗盜 真眞 礼禮 稲稻 穂穗 穏穩 並竝 粋粹 経經 緑綠 縁緣 総總 縦縱 縄繩 継繼 続續 繊纖 缶罐 声聲 聡聰 聴聽 脳腦 胆膽 臓臟 舎舍 旧舊 万萬 荘莊 庄莊 葱蔥 処處 号號 蛍螢 虫蟲 蚕蠶 衛衞 装裝 覚覺 覧覽 触觸 証證 訳譯 誉譽 読讀 予豫 弐貳 売賣 頼賴 賛贊 践踐 軽輕 転轉 弁辨 遅遲 遥遙 郷鄉 医醫 釈釋 銭錢 錬鍊 鎮鎭 鉱鑛 陥陷 険險 隠隱 雑雜 青靑 顔顏 顕顯 飲飮 余餘 騒騷 駆驅 験驗 体體 髪髮 闘鬥 鬪鬥 麹麴 黙默 齢齡 内內 呉吳 巣巢 彦彥 戯戲 拝拜 揺搖 収收 叙敘 敍敘 晋晉 曽曾 為爲 絶絕 脱脫 虚虛 説說 鋭銳 閲閱 随隨 舘館 鴬鶯 鴎鷗 別别 沖冲 没沒 清淸 灯燈 瀬瀨 猪豬 着著 砕碎 禅禪 竃竈 篭籠 糸絲 繋繫 苺莓 薬藥 裏裡 舗鋪 舖鋪 録錄 党黨 達逹 尭堯 塚塚 鮨鮨 寧寧 昇昇 桧檜 檜檜 蝋蠟 餅餠 屏屛 呑吞 噌噌 祢禰 祷禱 侠俠 頬頰 掴摑 填塡 晩晚 頻頻 免免 勉勉 毛毛 角角 戻戾 徴徵 歳歲 剣劍 剤劑 勧勸 効效 勲勳 圏圈 堕墮 塁壘 奥奧 奨奬 属屬 巻卷 弐貳 恒恆 恼惱 悩惱 悪惡 抜拔 挙舉 捜搜 挿插 摂攝 暦曆 査查 桟棧 概槪 権權 浅淺 渇渴 焔焰 犠犧 状狀 獣獸 瓶甁 称稱 窓窗 節節 粛肅 緒緖 茎莖 蛮蠻 褐褐 謡謠 譲讓 豚豚 賓賓 遷遷 醗醱 錆錆 隣鄰 隷隸 難難 頚頸 駄馱 塀塀 槙槇 瑶瑤 籐籐 穣穰 凛凜'.split(' ')) FOLD[p[0]] = p[1];
+const fold = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/([\u3400-\u9fff])々/g, '$1$1').replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 96)).replace(/[\u3400-\u9fff\ufa11]/g, c => FOLD[c] || c);
+const nz = s => fold(s).replace(/[^\p{L}\p{N}]/gu, '');
 const SPOTS = { nwt: '九份 淡水 烏來 平溪 野柳 十分', nan: '日月潭 清境 埔里 合歡山 溪頭', cyi: '阿里山', hua: '太魯閣 玉里 瑞穗', ila: '礁溪 羅東 蘇澳 頭城', ttt: '綠島 蘭嶼 池上 知本 鹿野', pif: '墾丁 小琉球 恆春', tnn: '安平', khh: '旗津 美濃', lie: '馬祖 南竿 北竿 東引', tpe: '北投 西門町', cha: '鹿港', yun: '斗六 北港', mia: '三義 南庄' };
 const jget = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
-const loadIdx = () => shops.idx ||= jget('places/index.json').then(j => j.c.map(c => ({ ...c, base: nz(c.n).replace(/(市|縣).*$/, '') }))).catch(e => { shops.idx = null; throw e; });
-const loadCty = k => shops.data[k] ||= jget(`places/${k}.json`).then(s => s.split('\n').map(l => { const [n, a, t, o] = l.split('\t'); return { name: n, addr: a, t: t[0], lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(n), d: nz(a) }; })).catch(e => { delete shops.data[k]; throw e; });
+const isJp = k => /^jp/.test(k || '');
+const loadIdx = () => shops.idx ||= Promise.allSettled(['places', 'places-jp'].map(d => jget(d + '/index.json'))).then(l => {
+  const all = l.flatMap(r => r.status === 'fulfilled' ? r.value.c : []); if (!all.length) throw new Error('沒有店家資料');
+  if (l.some(r => r.status !== 'fulfilled')) console.warn('有一份店家資料沒載入');
+  return all.map(c => ({ ...c, base: c.b ? nz(c.b) : nz(c.n).replace(/(市|縣).*$/, ''), hint: (c.h || '').split('、').filter(Boolean).map(nz) }));
+}).catch(e => { shops.idx = null; throw e; });
+const loadCty = k => shops.data[k] ||= jget(`${isJp(k) ? 'places-jp' : 'places'}/${k}.json`).then(s => s.split('\n').map(l => { const [n, a, t, o] = l.split('\t'); return { name: n, addr: a, t: t[0].toLowerCase(), lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(n), d: nz(a), v: t[0] < 'a' ? n.split(/[（）]/).filter(Boolean).map(nz) : null }; })).catch(e => { delete shops.data[k]; throw e; });
 const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [d, e] = r[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
 const ctyAt = (idx, p) => idx.find(c => c.p.some(r => inRing(p.lng, p.lat, r)));
 const farKm = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 102);
 function guessCty(idx) {
   const n = nearPt(); if (n) return ctyAt(idx, n)?.k || (idx.some(c => farKm(n, { lat: c.c[0], lng: c.c[1] }) < 60) ? '' : 'x');
-  const t = nz(cur.trip?.name), hit = idx.find(c => t.includes(c.base)) || idx.find(c => (SPOTS[c.k] || '').split(' ').some(w => w && t.includes(w)));
-  return hit?.k || '';
+  const t = nz(cur.trip?.name), tw = idx.filter(c => !isJp(c.k)), jp = idx.filter(c => isJp(c.k));
+  const hit = tw.find(c => t.includes(c.base)) || tw.find(c => (SPOTS[c.k] || '').split(' ').some(w => w && t.includes(nz(w)))) || jp.find(c => t.includes(c.base)) || jp.find(c => c.hint.some(w => t.includes(w)));
+  return hit?.k || (jp.length ? /關西/.test(t) ? 'jp27' : /關東/.test(t) ? 'jp13' : /九州/.test(t) ? 'jp40' : '' : '');
 }
-// 「台南 永樂」「台南市民族路三段」這種開頭有縣市的，自動換到那個縣市
+// 「台南 永樂」「大阪 一蘭」這種開頭有縣市的，自動換到那個縣市
+// 正在找台灣時，「千葉」「三重」「岡山」可能是店名或台灣地名，所以只認最常去的幾個日本地方
+const JPOP = '東京 大阪 京都 沖繩 北海道 福岡 奈良 名古屋 札幌 神戶'.split(' ').map(nz);
 function splitCty(idx, s) {
-  const w = s.normalize('NFKC').replace(/臺/g, '台').trim().split(/\s+/); let k = '';
-  const out = w.map(x => {
-    for (const c of idx) for (const b of c.k === 'lie' ? ['連江', '馬祖'] : [c.base]) {
+  const w = s.normalize('NFKC').replace(/臺/g, '台').trim().split(/\s+/), inTw = !/^(jp.*|x|)$/.test($('#pCty').value); let k = '';
+  const out = w.map((x, i) => {
+    const f = fold(x);
+    if (!k) for (const c of idx) if (isJp(c.k)) {
+      const b = [c.base, ...c.hint].find(b => f.startsWith(b)); if (!b || inTw && !(w.length > 1 && i === 0 && f.length <= b.length + 1 && JPOP.includes(b))) continue;
+      const own = b === c.base, rest = f.slice(b.length);
+      if (!rest || /^[都府縣市]$/.test(rest)) { k = c.k; return own ? '' : x; }
+      if (own && /^[都府縣]/.test(rest)) { k = c.k; return x.slice(b.length + 1); }
+    }
+    for (const c of idx) if (!isJp(c.k)) for (const b of c.k === 'lie' ? ['連江', '馬祖'] : [c.base]) {
       if (x === b || x === b + '市' || x === b + '縣') { k = c.k; return ''; }
       if (x.startsWith(b + '市') || x.startsWith(b + '縣')) { k = c.k; return x.slice(b.length + 1); }
     }
@@ -1383,6 +1401,24 @@ function splitCty(idx, s) {
   return { k, words: out };
 }
 const subseq = (q, s) => { if (!s.includes(q.slice(0, 2))) return false; let i = 0; for (const ch of s.slice(s.indexOf(q.slice(0, 2)))) if (ch === q[i] && ++i === q.length) return true; return false; };
+// 日本的店常用日文或英文登記，把台灣人習慣的叫法換成那些寫法一起找
+const ALIAS = '阿美橫町=アメ横|空中庭園=空中庭園展望台|梅田空中庭園=空中庭園|美津濃=美津の|白色戀人公園=白い恋人パーク|富田農場=ファーム富田|傑克牛排=ジャッキーステーキ,jack\'s steak|矢場豬排=矢場とん|世界的山將=世界の山ちゃん|達摩=だるま|札幌啤酒園=サッポロビール園|天婦羅=天ぷら,天麩羅|紅磚倉庫=赤レンガ倉庫|原爆圓頂=原爆ドーム|關西機場=関西国際空港|成田機場=成田国際空港|羽田機場=東京国際空港,羽田空港|一蘭=ichiran|一風堂=ippudo|壽司郎=スシロー,sushiro|藏壽司=くら寿司|迴轉壽司=回転寿司|敘敘苑=jojoen|環球影城=ユニバーサル・スタジオ・ジャパン,universal studios japan|迪士尼樂園=ディズニーランド|迪士尼海洋=ディズニーシー|迪士尼=ディズニー|晴空塔=スカイツリー|天空樹=スカイツリー|東京鐵塔=東京タワー|唐吉訶德=ドン・キホーテ,ドンキホーテ|激安殿堂=ドン・キホーテ|松本清=マツモトキヨシ|大國藥妝=ダイコクドラッグ|星巴克=スターバックス,starbucks|麥當勞=マクドナルド|藍瓶=ブルーボトル,blue bottle|優衣庫=ユニクロ,uniqlo|阿倍野=あべの|展望台=展望台,ハルカス|寶可夢=ポケモン|吉卜力=ジブリ|任天堂=nintendo|食其家=すき家|薩莉亞=サイゼリヤ|蟹道樂=かに道楽|章魚燒=たこ焼,たこやき|大阪燒=お好み焼|文字燒=もんじゃ|白色戀人=白い恋人|美麗海=美ら海|東橫inn=東横イン|阿帕=アパホテル,apa hotel|apa=アパ|三井花園=三井ガーデン|阿拉比卡=アラビカ,arabica|車站=駅|機場=空港|拉麵=ラーメン,らーめん,ramen|壽司=鮨,すし,sushi|居酒屋=izakaya|咖啡=コーヒー,珈琲,カフェ,coffee|飯店=ホテル,hotel|酒店=ホテル,hotel|溫泉=onsen|遊樂園=遊園地|動物園=zoo|藥妝=ドラッグ|暖簾=のれん|豬排=とんかつ,かつ|炸豬排=とんかつ|鰻魚=うなぎ,鰻|烏龍麵=うどん|蕎麥麵=そば,蕎麦|甜甜圈=ドーナツ|麵包=パン,ベーカリー,bakery|蛋包飯=オムライス|咖哩=カレー,curry|燒鳥=やきとり,焼き鳥|串炸=串カツ|涮涮鍋=しゃぶしゃぶ|和牛=wagyu|抹茶=matcha|難波=なんば,namba|心齋橋=shinsaibashi|道頓堀=dotonbori|梅田=umeda|新宿=shinjuku|澀谷=shibuya|淺草=asakusa|上野=ueno|銀座=ginza|池袋=ikebukuro|秋葉原=akihabara|六本木=roppongi|原宿=harajuku|表參道=表参道,omotesando|博多=hakata|天神=tenjin|河原町=kawaramachi|祇園=gion|札幌=sapporo|名古屋=nagoya|清水寺=音羽山清水寺|金閣寺=鹿苑寺|銀閣寺=慈照寺|伏見稻荷=伏見稲荷|合掌村=白川郷'.split('|').map(l => { const [a, b] = l.split('='); return [nz(a), b.split(',').map(nz)]; });
+const jpAlt = w => { let l = [w]; for (const [a, b] of ALIAS) if (w.includes(a)) l = [...l, ...l.filter(x => x.includes(a)).flatMap(x => b.map(y => x.replace(a, y)))].slice(0, 12); return [...new Set(l)]; };
+function matchJp(rows, words, near, max = 6) {
+  const ws = words.map(nz).filter(Boolean); if (ws.join('').length < 2) return [];
+  const alt = ws.map(jpAlt); let qs = ['']; for (const a of alt) qs = qs.flatMap(q => a.map(x => q + x)).slice(0, 24);
+  const run = fuzzy => {
+    const hit = [];
+    rows.forEach((r, i) => {
+      const s = r.s; let k = 9;
+      if (fuzzy) { if (s.length <= qs[0].length + 8 && qs.some(q => q.length > 2 && subseq(q, s))) k = 4; }
+      else { for (const q of qs) { const v = s === q || r.v?.includes(q) ? 0 : s.startsWith(q) || r.v?.some(x => x.startsWith(q)) ? 1 : s.includes(q) ? 2 : 9; if (v < k) k = v; } if (k === 9 && (ws.length > 1 ? alt.every(a => a.some(w => s.includes(w) || r.d.includes(w))) : ws[0].length > 3 && r.d.includes(ws[0]))) k = ws.length > 1 ? 3 : 4; }
+      if (k < 9) hit.push([k * 100 + (near ? Math.min(farKm(near, r), 60) : 0) + i / rows.length * 5 + (r.t === 'x' ? 3 : 0) - (r.v ? 95 : 0), r, k]); // 校正過座標的有名景點排前面
+    });
+    return hit.sort((a, b) => a[0] - b[0]).slice(0, max).map(([, r, k]) => ({ name: r.name, addr: r.addr, lat: r.lat, lng: r.lng, t: r.t, rank: k }));
+  };
+  const l = run(false); return l.length ? l : run(true);
+}
 function matchShops(rows, words, near, max = 6) {
   const ws = words.map(nz).filter(Boolean), q = ws.join(''); if (q.length < 2) return [];
   const road = q.replace(/^[^區鄉鎮]{1,3}[區鄉鎮]/, ''), run = fuzzy => {
@@ -1414,14 +1450,17 @@ function olcNear(short, ref, c) {
   const far = p => !c ? farKm(ref, p) : ctyAt([c], p) ? 0 : Math.min(...c.p.flat().map(([x, y]) => farKm(p, { lat: y, lng: x })));
   return all.map(p => [far(p), p]).sort((a, b) => a[0] - b[0])[0][1];
 }
+const opts = (t, l) => l.length ? `<optgroup label="${t}">${l.map(c => `<option value="${c.k}">${esc(c.n)}${c.h ? `（${esc(c.h)}）` : ''}</option>`).join('')}</optgroup>` : '';
+// 還沒標位置、也還沒有其他景點時，地圖先移到選的縣市
+const viewCty = async () => { const mine = pe; try { const c = (await loadIdx()).find(x => x.k === $('#pCty').value); if (c && pe === mine && pMap && !isPt(pe) && !nearPt()) pMap.setView(c.c, 10, { animate: false }); } catch {} };
 async function drawCty() {
   const mine = pe, el = $('#pCty'); el.hidden = $('#pSrc').hidden = true;
   try {
     const idx = await loadIdx(); if (pe !== mine) return;
-    el.innerHTML = '<option value="">選縣市</option>' + idx.map(c => `<option value="${c.k}">${esc(c.n)}</option>`).join('') + '<option value="x">國外、其他地方</option>';
+    el.innerHTML = '<option value="">選縣市</option>' + opts('台灣', idx.filter(c => !isJp(c.k))) + opts('日本（常去）', idx.filter(c => isJp(c.k)).slice(0, 11)) + opts('日本（其他）', idx.filter(c => isJp(c.k)).slice(11)) + '<option value="x">國外、其他地方</option>';
     let last = ''; try { last = localStorage.getItem('tripsplit.cty.' + cur.id) || ''; } catch {}
     el.value = last || guessCty(idx); if (el.selectedIndex < 0) el.value = '';
-    el.hidden = $('#pSrc').hidden = false; if (el.value && el.value !== 'x') loadCty(el.value).catch(() => {});
+    el.hidden = $('#pSrc').hidden = false; if (el.value && el.value !== 'x') loadCty(el.value).catch(() => {}); setTimeout(viewCty, 600);
   } catch (e) { console.warn(e); }
 }
 const setCty = k => { $('#pCty').value = k; try { localStorage.setItem('tripsplit.cty.' + cur.id, k); } catch {} };
@@ -1429,10 +1468,10 @@ const showRes = l => { pe.res = l; $('#pRes').innerHTML = l.map((r, i) => `<butt
 // 在店家資料裡找；沒有這個資料夾、選國外、還沒選縣市時回傳 null
 async function findShops(s) {
   if ($('#pCty').hidden) return null;
-  const idx = await loadIdx(), { k, words } = splitCty(idx, s); if (k && k !== $('#pCty').value) setCty(k);
+  const idx = await loadIdx(), { k, words } = splitCty(idx, s); if (k && k !== $('#pCty').value && pe.keep !== s) setCty(k); // 手動換過縣市就照手動的
   const c = idx.find(x => x.k === $('#pCty').value); if (!c || !words.length) return null;
   const rows = await loadCty(c.k), n = nearPt();
-  return matchShops(rows, words, n && ctyAt(idx, n) === c ? n : null);
+  return (isJp(c.k) ? matchJp : matchShops)(rows, words, n && ctyAt(idx, n) === c ? n : null);
 }
 const isCode = s => parseSpot(s) || OLC_RE.test(s) || /^https?:\/\//.test(s);
 let liveT = 0;
@@ -1499,7 +1538,7 @@ async function findPlace() {
 $('#pFind').onclick = findPlace;
 $('#pQ').addEventListener('input', e => { if (e.isComposing) return; clearTimeout(liveT); liveT = setTimeout(liveFind, 160); });
 $('#pQ').addEventListener('compositionend', () => { clearTimeout(liveT); liveT = setTimeout(liveFind, 160); });
-$('#pCty').addEventListener('change', e => { setCty(e.target.value); if (e.target.value && e.target.value !== 'x') loadCty(e.target.value).catch(() => {}); $('#pMsg').textContent = ''; liveFind(); });
+$('#pCty').addEventListener('change', e => { setCty(e.target.value); pe.keep = $('#pQ').value.trim(); if (e.target.value && e.target.value !== 'x') loadCty(e.target.value).catch(() => {}); $('#pMsg').textContent = ''; viewCty(); liveFind(); });
 $('#pGo').onclick = () => {
   const q = $('#pQ').value.trim(), w = q && !isCode(q) ? q : pe.want || $('#pName').value.trim(), c = $('#pCty'), city = !c.hidden && c.value && c.value !== 'x' ? c.selectedOptions[0].text.replace(/（.*/, '') : '';
   if (!w) { $('#pMsg').textContent = '先在上面打店名，再去 Google 地圖找。'; return $('#pQ').focus(); }
