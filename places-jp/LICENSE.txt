@@ -1,0 +1,13 @@
+這個資料夾是旅遊記帳用的日本店家資料。
+
+來源：
+1. Overture Maps Foundation，places，2026-12-16.0 版 (https://overturemaps.org)
+   內容主要來自 Meta，另有 Foursquare、AllThePlaces、Microsoft 等。
+   授權：CDLA-Permissive-2.0  https://cdla.dev/permissive-2-0/
+         Apache-2.0（Foursquare 的部分） https://www.apache.org/licenses/LICENSE-2.0
+2. Wikidata（有名景點和車站的中文名、座標），CC0  https://www.wikidata.org
+
+已修改：只留日本的餐飲、景點、住宿、商店、交通地點；去掉電話、網站等欄位；
+合併重複、剔除座標明顯有誤的店家；依都道府縣分檔。
+index.json 的縣界簡化自 OpenStreetMap，© OpenStreetMap contributors，ODbL 1.0。
+https://www.openstreetmap.org/copyright
