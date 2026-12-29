@@ -414,7 +414,7 @@ dialog form{padding:20px;display:grid;gap:14px}
     <details class="alt" id="pAlt"><summary>找不到這家店？</summary>
       <ol><li>去 Google 地圖打開那家店</li><li>點一下地址附近的代碼（像 X5QX+2R 台南市）複製</li><li>回來按「貼上代碼」</li></ol>
       <div class="bt"><button type="button" class="navb" id="pGo">去 Google 地圖找 ↗</button><button type="button" class="navb" id="pPaste">貼上代碼</button></div></details></div>
-  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">位置不準的話，直接點地圖標位置。<span id="pSrc" hidden>店家資料：Overture Maps、Wikidata，鄉鎮區界：內政部</span></small></div>
+  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">位置不準的話，直接點地圖標位置。<span id="pSrc" hidden>店家資料：Overture Maps、Wikidata、OpenStreetMap，鄉鎮區界：內政部</span></small></div>
   <div class="f"><label for="pName">名稱</label><input id="pName" maxlength="40" placeholder="例如：巷口牛肉湯"></div>
   <div id="pOpts" style="display:grid;gap:14px">
     <div><span class="fl">想待多久</span><div class="seg" id="pStay"></div>
@@ -422,7 +422,6 @@ dialog form{padding:20px;display:grid;gap:14px}
     <div><span class="fl">排在哪一天</span><div class="seg" id="pDaySel"></div></div>
     <div><span class="fl">時間</span><div class="seg"><label><input type="radio" name="pfix" value="0"><span>都可以</span></label><label><input type="radio" name="pfix" value="1"><span>🔒 固定時間（訂位、看夕陽）</span></label></div>
       <input id="pFixT" type="time" aria-label="固定幾點" style="margin-top:8px" hidden></div>
-    <div class="f"><label for="pPark">停車、走過去要多久</label><select id="pPark"><option value="0">不用停車</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option><option value="30">30 分鐘</option></select></div>
   </div>
   <p class="recby" id="pBy" hidden></p>
   <p class="err" id="pErr"></p>
@@ -1013,7 +1012,7 @@ const toMin = s => { const m = /^(\d{1,2}):(\d\d)$/.exec(s || ''); return m ? +m
 const hhmm = n => (n >= 1440 ? '隔天 ' : '') + String(Math.floor(n / 60) % 24).padStart(2, '0') + ':' + String(Math.round(n) % 60).padStart(2, '0');
 const dur = n => { n = Math.round(n); const h = Math.floor(n / 60), m = n % 60; return h ? `${h} 小時${m ? ` ${m} 分` : ''}` : `${m} 分`; };
 const planDays = t => Math.min(14, Math.max(0, Math.round(+t.plan?.days || 0)));
-const stayOf = p => Math.min(1440, Math.max(5, +p.stay || 60)), parkOf = p => p.park == null ? 10 : Math.max(0, +p.park || 0);
+const stayOf = p => Math.min(1440, Math.max(5, +p.stay || 60)), /* 每站之間預留的時間（下車、走過去） */ parkOf = p => p.park == null ? 10 : Math.max(0, +p.park || 0);
 function placesOf(t) {
   const n = planDays(t);
   return Object.entries(t.places || {}).filter(([, p]) => p && p.name && isPt(p))
@@ -1242,7 +1241,7 @@ function planDay(t, d) {
   const late = list.length && s.end > c.end ? s.end - c.end : 0;
   if (lackDrive(pts) && !driveP && Date.now() - driveFail >= 60000) setTimeout(() => loadDrive(pts).then(() => { if (cur.trip && tab === 'plan') render(); }), 0);
   const loading = s.est && Date.now() - driveFail >= 60000 && lackDrive(pts);
-  const leg = (l, p) => l ? `<div class="leg"><i></i><span>🚗 開車 ${l.est ? '約 ' : ''}${dur(l.m)}${p && parkOf(p) ? `＋停車 ${parkOf(p)} 分` : ''}</span></div>` : '<div class="leg" style="min-height:14px"><i></i></div>';
+  const leg = (l, p) => l ? `<div class="leg"><i></i><span>🚗 開車 ${l.est ? '約 ' : ''}${dur(l.m)}${p && parkOf(p) ? `＋預留 ${parkOf(p)} 分` : ''}</span></div>` : '<div class="leg" style="min-height:14px"><i></i></div>';
   const row = (r, i) => `${leg(r.leg, r.p)}${r.wait >= 15 ? `<div class="leg"><i></i><span>☕ 會早到，有 ${dur(r.wait)} 空檔</span></div>` : ''}<div class="st"><span class="tm">${hhmm(r.at)}</span><span class="dot">${i + 1}</span><button class="grow" data-act="editPlace" data-id="${esc(r.p.id)}"><b>${esc(r.p.name)}</b><small>${r.p.fix ? `<span class="fixt">🔒 固定 ${esc(r.p.fix)}</span>・` : ''}待 ${dur(stayOf(r.p))}${r.late ? `<br><span class="fixt">會晚到 ${dur(r.late)}</span>` : ''}</small></button>${sorting
     ? `<button class="navb" data-act="mvPlace" data-id="${esc(r.p.id)}" data-v="-1" aria-label="${esc(r.p.name)}往前移" ${i ? '' : 'disabled'}>↑</button><button class="navb" data-act="mvPlace" data-id="${esc(r.p.id)}" data-v="1" aria-label="${esc(r.p.name)}往後移" ${i < list.length - 1 ? '' : 'disabled'}>↓</button>`
     : `<a class="navb" href="${esc(gNav(r.p))}" target="_blank" rel="noopener" aria-label="導航到${esc(r.p.name)}">導航</a>`}</div>`;
@@ -1373,7 +1372,6 @@ function openPlace({ id = null, day = 0, base = null }) {
   const dv = id ? p.day : day;
   $('#pDaySel').innerHTML = Array.from({ length: planDays(t) + 1 }, (_, i) => `<label><input type="radio" name="pday" value="${i}" ${i === dv ? 'checked' : ''}><span>${i ? `第 ${i} 天` : '先放想去清單'}</span></label>`).join('');
   const fx = !!(id && p.fix); $('#placeForm').querySelector(`[name=pfix][value="${fx ? 1 : 0}"]`).checked = true; $('#pFixT').value = fx ? p.fix : ''; $('#pFixT').hidden = !fx;
-  const pk = String(id ? parkOf(p) : 10); $('#pPark').value = pk; if (!$('#pPark').value) $('#pPark').value = '10';
   $('#pAlt').open = false; $('#placeDlg').showModal(); drawPick(true); drawCty();
 }
 function drawPick(center) {
@@ -1418,7 +1416,19 @@ const loadIdx = () => shops.idx ||= Promise.allSettled(['places', 'places-jp'].m
   if (l.some(r => r.status !== 'fulfilled')) console.warn('有一份店家資料沒載入');
   return all.map(c => ({ ...c, base: c.b ? nz(c.b) : nz(c.n).replace(/(市|縣).*$/, ''), hint: (c.h || '').split('、').filter(Boolean).map(nz) }));
 }).catch(e => { shops.idx = null; throw e; });
-const loadCty = k => shops.data[k] ||= jget(`${isJp(k) ? 'places-jp' : 'places'}/${k}.json`).then(s => s.split('\n').map(l => { const [n, a, t, o] = l.split('\t'); return { name: n, addr: a, t: t[0].toLowerCase(), lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(n), d: nz(a), v: t[0] < 'a' ? n.split(/[（）]/).filter(Boolean).map(nz) : null }; })).catch(e => { delete shops.data[k]; throw e; });
+// 台灣的有名景點和車站（spots.json，Wikidata＋OpenStreetMap 的座標）：排在前面，店家資料裡同名但標錯位置的拿掉
+const loadSpots = () => shops.spots ||= jget('spots.json').catch(e => { console.warn(e); return {}; });
+function addSpots(rows, txt) {
+  if (!txt) return rows;
+  const V = txt.split('\n').map(l => { const [n, t, o, w] = l.split('\t'), v = n.split('|'); return { name: v[0], addr: '', t: t[0], lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(v[0]), d: '', v: v.map(nz), w: +w }; });
+  const by = new Map(); for (const v of V) for (const x of v.v) by.has(x) ? by.get(x).push(v) : by.set(x, [v]);
+  return [...V, ...rows.filter(r => {
+    const l = by.get(r.s); if (!l || /[fh]/.test(r.t)) return true;
+    const near = l.find(v => farKm(v, r) < .6); if (near && !near.addr && r.addr) { near.addr = r.addr; near.d = r.d; }
+    return !near && l.length > 1 && l[0].w < 4;   // 像「天后宮」到處都有的，不同地方的要留著
+  })];
+}
+const loadCty = k => shops.data[k] ||= jget(`${isJp(k) ? 'places-jp' : 'places'}/${k}.json`).then(s => s.split('\n').map(l => { const [n, a, t, o] = l.split('\t'); return { name: n, addr: a, t: t[0].toLowerCase(), lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(n), d: nz(a), v: t[0] < 'a' ? n.split(/[（）]/).filter(Boolean).map(nz) : null }; })).then(async l => isJp(k) ? l : addSpots(l, (await loadSpots())[k])).catch(e => { delete shops.data[k]; throw e; });
 const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [d, e] = r[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
 const ctyAt = (idx, p) => idx.find(c => c.p.some(r => inRing(p.lng, p.lat, r)));
 // 鄉鎮市區界線（內政部，towns.json）：店家資料多半只寫路名，照座標補上縣市和鄉鎮區
@@ -1489,10 +1499,10 @@ function matchShops(rows, words, near, max = 6) {
     rows.forEach((r, i) => {
       const s = r.s; let k = -1;
       if (fuzzy) { if (s.length <= q.length + 8 && subseq(q, s)) k = 4; }
-      else if (s === q) k = 0; else if (s.startsWith(q)) k = 1; else if (s.includes(q)) k = 2; else if (ws.length > 1 && ws.every(w => s.includes(w) || r.d.includes(w))) k = 3; else if (road.length > 3 && /[路街道巷號]/.test(road) && r.d.includes(road)) k = 4;
-      if (k >= 0) hit.push([k * 100 + (near ? Math.min(farKm(near, r), 60) : 0) + i / rows.length * 5 + (r.t === 'x' ? 3 : 0), r]);
+      else if (s === q || r.v?.includes(q)) k = 0; else if (s.startsWith(q) || r.v?.some(x => x.startsWith(q))) k = 1; else if (s.includes(q)) k = 2; else if (ws.length > 1 && ws.every(w => s.includes(w) || r.d.includes(w))) k = 3; else if (road.length > 3 && /[路街道巷號]/.test(road) && r.d.includes(road)) k = 4;
+      if (k >= 0) hit.push([k * 100 + (near ? Math.min(farKm(near, r), 60) : 0) + i / rows.length * 5 + (r.t === 'x' ? 3 : 0) - (r.v && k < 2 ? k ? r.w > 3 ? 90 : 0 : s === q ? 95 : 94 : 0), r, k]);
     });
-    return hit.sort((a, b) => a[0] - b[0]).slice(0, max).map(([v, r]) => ({ name: r.name, addr: r.addr, lat: r.lat, lng: r.lng, t: r.t, rank: v / 100 | 0 }));
+    let n = 0; return hit.sort((a, b) => a[0] - b[0]).filter(([, r, k]) => !r.v || !k || ++n < 4).slice(0, max).map(([, r, k]) => ({ name: r.name, addr: r.addr, lat: r.lat, lng: r.lng, t: r.t, rank: k }));
   };
   const l = run(false); return l.length || q.length < 3 ? l : run(true);
 }
@@ -1643,7 +1653,7 @@ $('#placeForm').addEventListener('submit', ev => {
   if (!(stay >= 5 && stay <= 1440)) return err.textContent = '想待多久請填 5 到 1440 分鐘';
   if (val('pfix') === '1' && toMin(fix) == null) return err.textContent = '請填固定的時間';
   const o = pe.old, id = pe.id || 'x' + rand(10);
-  updTrip({ ['places.' + id]: { name, addr: pe.addr || '', lat: pe.lat, lng: pe.lng, stay, day, fix, park: +$('#pPark').value, ord: o && o.day === day ? o.ord ?? 0 : nextOrd(cur.trip, day), by: o ? o.by || null : myName(), at: o?.at || Date.now() } });
+  updTrip({ ['places.' + id]: { name, addr: pe.addr || '', lat: pe.lat, lng: pe.lng, stay, day, fix, park: o ? parkOf(o) : 10, ord: o && o.day === day ? o.ord ?? 0 : nextOrd(cur.trip, day), by: o ? o.by || null : myName(), at: o?.at || Date.now() } });
   $('#placeDlg').close(); if (!o) toast(day ? `已加進第 ${day} 天` : '已加進想去清單');
 });
 $('#pDel').onclick = () => {
