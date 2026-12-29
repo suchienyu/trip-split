@@ -222,6 +222,23 @@ dialog form{padding:20px;display:grid;gap:14px}
 .sum{font-size:14px;margin-top:6px}
 .prow{display:flex;gap:6px;margin-bottom:6px}
 .prow button{flex:none;width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:none;cursor:pointer}
+.calsum{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.calsum div{border:1px solid var(--line);border-radius:8px;padding:8px 4px}
+.calsum div.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.calsum small{display:block;color:var(--mut);font-size:13px}
+.calsum b{font-size:17px}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh button{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.calh button:disabled{opacity:.35}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
+.cal span{color:var(--mut);font-size:13px;padding:4px 0}
+.cal button{height:44px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.cal button.now{text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.cal button.in{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.cal button.a,.cal button.b{background:var(--accent);color:#3a2408;font-weight:700}
+.cal button.a{border-radius:22px 0 0 22px}
+.cal button.b{border-radius:0 22px 22px 0}
+.cal button.a.b,.cal button.a.solo{border-radius:22px}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper button{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:20px;cursor:pointer}
 .stepper b{font-size:22px;min-width:1.5em;text-align:center}
@@ -278,6 +295,10 @@ dialog form{padding:20px;display:grid;gap:14px}
 .res{display:grid;gap:6px;margin-top:8px}
 .res button{text-align:left;border:1.5px solid var(--line);background:none;border-radius:8px;padding:8px 12px;line-height:1.4;cursor:pointer}
 .res button[aria-pressed=true]{border-color:var(--accent);background:var(--tint3)}
+.res .rr{display:flex;gap:6px;align-items:stretch}
+.res .rr[hidden]{display:none}
+.res .rr button{flex:1;min-width:0;overflow-wrap:anywhere}
+.res .rr a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;border:1.5px solid var(--line);border-radius:8px;padding:0 7px;min-height:44px;font-size:13px;font-weight:700;color:var(--pos);text-decoration:none}
 .res small{display:block;color:var(--mut);font-size:13px}
 .srch{display:flex;gap:8px}
 .srch .btn{flex:none}
@@ -362,9 +383,10 @@ dialog form{padding:20px;display:grid;gap:14px}
 </form></dialog>
 
 <dialog id="planDlg"><form id="planForm" method="dialog">
-  <div class="dh"><h2>這趟去幾天？</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
-  <div class="f"><label for="plStart">哪天出發</label><input id="plStart" type="date"></div>
-  <div><span class="fl">玩幾天</span><div class="stepper"><button type="button" id="plMinus" aria-label="減少一天">−</button><b id="plDays">2</b><span>天</span><button type="button" id="plPlus" aria-label="增加一天">＋</button></div></div>
+  <div class="dh"><h2>哪天去、哪天回？</h2><button type="button" class="x" data-close aria-label="關閉">✕</button></div>
+  <div class="calsum" aria-live="polite"><div id="plA"></div><span id="plDays" class="mut"></span><div id="plB"></div></div>
+  <div class="calh"><button type="button" id="plPrev" aria-label="上個月">‹</button><b id="plMon"></b><button type="button" id="plNext" aria-label="下個月">›</button></div>
+  <div class="cal" id="plCal"></div>
   <small class="hint" id="plHint"></small>
   <p class="err" id="plErr"></p>
   <div class="acts"><button type="button" class="btn ghost" data-close>取消</button><button class="btn">儲存</button></div>
@@ -392,7 +414,7 @@ dialog form{padding:20px;display:grid;gap:14px}
     <details class="alt" id="pAlt"><summary>找不到這家店？</summary>
       <ol><li>去 Google 地圖打開那家店</li><li>點一下地址附近的代碼（像 X5QX+2R 台南市）複製</li><li>回來按「貼上代碼」</li></ol>
       <div class="bt"><button type="button" class="navb" id="pGo">去 Google 地圖找 ↗</button><button type="button" class="navb" id="pPaste">貼上代碼</button></div></details></div>
-  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">位置不準的話，直接點地圖標位置。<span id="pSrc" hidden>店家資料：Overture Maps</span></small></div>
+  <div><span class="fl">位置對嗎？</span><div class="mapbox" id="pMap"></div><small class="hint">位置不準的話，直接點地圖標位置。<span id="pSrc" hidden>店家資料：Overture Maps、Wikidata，鄉鎮區界：內政部</span></small></div>
   <div class="f"><label for="pName">名稱</label><input id="pName" maxlength="40" placeholder="例如：巷口牛肉湯"></div>
   <div id="pOpts" style="display:grid;gap:14px">
     <div><span class="fl">想待多久</span><div class="seg" id="pStay"></div>
@@ -1204,7 +1226,7 @@ function tabPlan(t) {
     pday = k >= 1 && k <= n ? k : dayList(t, 1).length ? 1 : 0;
   }
   const wish = dayList(t, 0), strip = `<div class="days">${Array.from({ length: n }, (_, i) => `<button class="dy" data-act="pday" data-d="${i + 1}" aria-pressed="${pday === i + 1}"><b>第 ${i + 1} 天</b><small>${dayDate(t, i + 1)}</small></button>`).join('')}<button class="dy wish" data-act="pday" data-d="0" aria-pressed="${pday === 0}"><b>想去清單</b><small>${wish.length} 個</small></button></div>
-    <div style="text-align:right;color:var(--mut);height:30px"><button class="link" data-act="planSet">改日期、天數</button></div>`;
+    <div style="text-align:right;color:var(--mut);height:30px"><button class="link" data-act="planSet">改日期</button></div>`;
   return strip + (pday ? planDay(t, pday) : planWish(t, wish));
 }
 const letter = i => i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
@@ -1275,14 +1297,41 @@ function drawMap() {
 }
 
 /* ---------- 日期天數、每天的起點終點 ---------- */
-let plDays = 2;
-const drawPl = () => { $('#plDays').textContent = plDays; const lost = cur.trip ? placesOf(cur.trip).filter(p => p.day > plDays).length : 0; $('#plHint').textContent = lost ? `減少天數後，後面那幾天的 ${lost} 個景點會回到想去清單。` : ''; };
-function openPlan() { const p = cur.trip.plan || {}; $('#plStart').value = p.start || today(); plDays = planDays(cur.trip) || 2; $('#plErr').textContent = ''; drawPl(); $('#planDlg').showModal(); }
-$('#plMinus').onclick = () => { if (plDays > 1) { plDays--; drawPl(); } };
-$('#plPlus').onclick = () => { if (plDays < 14) { plDays++; drawPl(); } };
+// 像訂飯店：點第一下是出發日，點第二下是回程日；兩個都選好後再點，就重新選
+const PLMAX = 14, iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const plus = (s, n) => { const d = ymd(s); d.setDate(d.getDate() + n); return iso(d); }, span = (a, b) => Math.round((ymd(b) - ymd(a)) / 864e5) + 1;
+let pl = { a: '', b: '', m: null };
+function drawPl() {
+  const { a, b, m } = pl, y = m.getFullYear(), mo = m.getMonth(), t = today(), show = s => { const d = ymd(s); return `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; };
+  $('#plA').innerHTML = `<small>出發</small><b>${a ? show(a) : '選日期'}</b>`; $('#plB').innerHTML = `<small>回程</small><b>${b ? show(b) : '選日期'}</b>`;
+  $('#plA').classList.toggle('on', !a); $('#plB').classList.toggle('on', !!a && !b);
+  $('#plDays').textContent = b ? `${span(a, b)} 天` : '→'; $('#plMon').textContent = `${y} 年 ${mo + 1} 月`;
+  let h = [...'日一二三四五六'].map(x => `<span>${x}</span>`).join('');
+  for (let d = 1, n = new Date(y, mo + 1, 0).getDate(); d <= n; d++) {
+    const s = iso(new Date(y, mo, d)), c = [s === a && 'a', s === b && 'b', s === a && !b && 'solo', a && b && s > a && s < b && 'in', s === t && 'now'].filter(Boolean).join(' ');
+    h += `<button type="button" data-d="${s}" class="${c}" aria-pressed="${!!a && s >= a && s <= (b || a)}" aria-label="${mo + 1}月${d}日${s === a ? '，出發' : ''}${s === b ? '，回程' : ''}"${d === 1 ? ` style="grid-column:${m.getDay() + 1}"` : ''}>${d}</button>`;
+  }
+  $('#plCal').innerHTML = h;
+  const lost = b && cur.trip ? placesOf(cur.trip).filter(p => p.day > span(a, b)).length : 0;
+  $('#plHint').textContent = lost ? `天數變少，後面那幾天的 ${lost} 個景點會回到想去清單。` : !a ? '先點出發那天。' : !b ? '再點回程那天。當天來回就再點一次同一天。' : '要改日期，直接重新點出發那天。';
+}
+function openPlan() {
+  const p = cur.trip.plan || {}, a = ymd(p.start) ? p.start : '', d = ymd(a || today());
+  pl = { a, b: a ? plus(a, (planDays(cur.trip) || 1) - 1) : '', m: new Date(d.getFullYear(), d.getMonth(), 1) };
+  $('#plErr').textContent = ''; drawPl(); $('#planDlg').showModal();
+}
+const plMove = n => { pl.m = new Date(pl.m.getFullYear(), pl.m.getMonth() + n, 1); drawPl(); };
+$('#plPrev').onclick = () => plMove(-1); $('#plNext').onclick = () => plMove(1);
+$('#plCal').addEventListener('click', e => {
+  const s = e.target.closest('[data-d]')?.dataset.d; if (!s) return; $('#plErr').textContent = '';
+  if (!pl.a || pl.b || s < pl.a) { pl.a = s; pl.b = ''; }
+  else if (span(pl.a, s) > PLMAX) return $('#plErr').textContent = `一趟最多排 ${PLMAX} 天，請選近一點的回程日`;
+  else pl.b = s;
+  drawPl(); $(`#plCal [data-d="${s}"]`)?.focus({ preventScroll: true });
+});
 $('#planForm').addEventListener('submit', ev => {
-  ev.preventDefault(); if (!ymd($('#plStart').value)) return $('#plErr').textContent = '請選出發日期';
-  updTrip({ 'plan.start': $('#plStart').value, 'plan.days': plDays }); $('#planDlg').close();
+  ev.preventDefault(); if (!pl.a) return $('#plErr').textContent = '請先點出發那天'; if (!pl.b) return $('#plErr').textContent = '再點一下回程那天';
+  updTrip({ 'plan.start': pl.a, 'plan.days': span(pl.a, pl.b) }); $('#planDlg').close();
 });
 let dd = null;
 function drawBase() {
@@ -1334,7 +1383,7 @@ function drawPick(center) {
     if (!pMap) {
       $('#pMap').textContent = ''; $('#pMap').classList.remove('mapmsg');
       pMap = LF.map($('#pMap'), { scrollWheelZoom: true }); pMap.attributionControl.setPrefix(false); tiles(pMap);
-      pMap.on('click', e => { const w = e.latlng.wrap(); pe.lat = w.lat; pe.lng = w.lng; pe.addr = ''; for (const b of $('#pRes').children) b.setAttribute('aria-pressed', 'false'); $('#pErr').textContent = ''; drawPick(false); if (!$('#pName').value) $('#pMsg').textContent = '標好了，在下面幫它取個名字。'; });
+      pMap.on('click', e => { const w = e.latlng.wrap(); pe.lat = w.lat; pe.lng = w.lng; pe.addr = ''; for (const b of $('#pRes').querySelectorAll('button')) b.setAttribute('aria-pressed', 'false'); $('#pErr').textContent = ''; drawPick(false); if (!$('#pName').value) $('#pMsg').textContent = '標好了，在下面幫它取個名字。'; });
     }
     pMap.invalidateSize();
     if (pPin) { pPin.remove(); pPin = null; }
@@ -1346,7 +1395,7 @@ function pickRes(i) {
   const r = pe.res[i]; if (!r) return;
   const was = pe.auto; Object.assign(pe, { lat: r.lat, lng: r.lng, addr: r.addr, auto: r.name });
   if (r.name && (!$('#pName').value || $('#pName').value === was || !pe.id)) $('#pName').value = r.name.slice(0, 40);
-  [...$('#pRes').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#pErr').textContent = ''; $('#pMsg').textContent = ''; drawPick(true);
+  $('#pRes').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $('#pErr').textContent = ''; $('#pMsg').textContent = ''; drawPick(true);
 }
 // 可以直接貼 Google 地圖的完整網址，或長按地圖複製的座標
 function parseSpot(s) {
@@ -1372,6 +1421,20 @@ const loadIdx = () => shops.idx ||= Promise.allSettled(['places', 'places-jp'].m
 const loadCty = k => shops.data[k] ||= jget(`${isJp(k) ? 'places-jp' : 'places'}/${k}.json`).then(s => s.split('\n').map(l => { const [n, a, t, o] = l.split('\t'); return { name: n, addr: a, t: t[0].toLowerCase(), lat: t.slice(1) / 1e5, lng: o / 1e5, s: nz(n), d: nz(a), v: t[0] < 'a' ? n.split(/[（）]/).filter(Boolean).map(nz) : null }; })).catch(e => { delete shops.data[k]; throw e; });
 const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [d, e] = r[j]; if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
 const ctyAt = (idx, p) => idx.find(c => c.p.some(r => inRing(p.lng, p.lat, r)));
+// 鄉鎮市區界線（內政部，towns.json）：店家資料多半只寫路名，照座標補上縣市和鄉鎮區
+const loadTowns = () => shops.towns ||= jget('towns.json').then(l => l.map(o => ({ c: o.c, t: o.t, p: o.p.map(f => { const r = []; let x = 0, y = 0, a = 999, b = 999, c = -999, d = -999; for (let i = 0; i < f.length; i += 2) { x += f[i]; y += f[i + 1]; const X = x / 1e4, Y = y / 1e4; r.push([X, Y]); a = Math.min(a, X); b = Math.min(b, Y); c = Math.max(c, X); d = Math.max(d, Y); } return { r, a, b, c, d }; }) }))).catch(e => { console.warn(e); return []; });
+const townAt = (l, p) => l.find(o => o.p.some(q => p.lng >= q.a && p.lng <= q.c && p.lat >= q.b && p.lat <= q.d && inRing(p.lng, p.lat, q.r)));
+function fullAddr(addr, p, towns, cty = '') {
+  const o = townAt(towns, p); let a = String(addr || '').replace(/臺/g, '台').trim(), c = o?.c || cty, t = o?.t || '';
+  const i = c ? a.lastIndexOf(c) : -1; if (i > 0 && i < 12) a = a.slice(i);   // 有些地址前面夾了郵遞區號或重複的字
+  const m = /^[\u4e00-\u9fff]{2}[縣市]/.exec(a), cs = new Set(towns.map(x => x.c)); if (m && (m[0] === c || !o && cs.has(m[0]))) { c = m[0]; a = a.slice(3).trim(); }
+  if (t && a.startsWith(t)) a = a.slice(t.length);
+  else {
+    const own = towns.find(x => x.c === c && a.startsWith(x.t)); if (own) { t = own.t; a = a.slice(t.length); }   // 地址自己有寫鄉鎮區，以地址為準
+    else if (t.length > 2 && a.startsWith(t.slice(0, -1)) && /[鄉鎮市區]/.test(a[t.length - 1] || '')) a = a.slice(t.length);   // 改制前的舊名，像中壢市
+  }
+  return c + t + a.trim();
+}
 const farKm = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 102);
 function guessCty(idx) {
   const n = nearPt(); if (n) return ctyAt(idx, n)?.k || (idx.some(c => farKm(n, { lat: c.c[0], lng: c.c[1] }) < 60) ? '' : 'x');
@@ -1460,18 +1523,22 @@ async function drawCty() {
     el.innerHTML = '<option value="">選縣市</option>' + opts('台灣', idx.filter(c => !isJp(c.k))) + opts('日本（常去）', idx.filter(c => isJp(c.k)).slice(0, 11)) + opts('日本（其他）', idx.filter(c => isJp(c.k)).slice(11)) + '<option value="x">國外、其他地方</option>';
     let last = ''; try { last = localStorage.getItem('tripsplit.cty.' + cur.id) || ''; } catch {}
     el.value = last || guessCty(idx); if (el.selectedIndex < 0) el.value = '';
-    el.hidden = $('#pSrc').hidden = false; if (el.value && el.value !== 'x') loadCty(el.value).catch(() => {}); setTimeout(viewCty, 600);
+    el.hidden = $('#pSrc').hidden = false; if (el.value && el.value !== 'x') loadCty(el.value).catch(() => {}); if (!isJp(el.value)) loadTowns(); setTimeout(viewCty, 600);
   } catch (e) { console.warn(e); }
 }
 const setCty = k => { $('#pCty').value = k; try { localStorage.setItem('tripsplit.cty.' + cur.id, k); } catch {} };
-const showRes = l => { pe.res = l; $('#pRes').innerHTML = l.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${esc(r.name)}</b>${r.addr || KIND[r.t] ? `<small>${KIND[r.t] ? `<em>${KIND[r.t]}</em>` : ''}${esc(r.addr)}</small>` : ''}</button>`).join(''); };
+// 用店名＋地址去查，Google 才會打開那家店的頁面，可以對地址；沒有店名就用座標
+const gSee = r => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(!r.name || r.name === '貼上的位置' ? r.lat.toFixed(6) + ',' + r.lng.toFixed(6) : (r.name.replace(/（.*）$/, '') + ' ' + (r.addr || '').replace(/附近$/, '')).trim());
+const showRes = l => { pe.res = l; $('#pRes').innerHTML = l.map((r, i) => `<div class="rr"><button type="button" data-i="${i}" aria-pressed="false"><b>${esc(r.name)}</b>${r.addr || KIND[r.t] ? `<small>${KIND[r.t] ? `<em>${KIND[r.t]}</em>` : ''}${esc(r.addr)}</small>` : ''}</button><a href="${esc(gSee(r))}" target="_blank" rel="noopener" aria-label="在 Google 地圖看 ${esc(r.name)}"><span>Google</span><span>地圖 ↗</span></a></div>`).join(''); };
 // 在店家資料裡找；沒有這個資料夾、選國外、還沒選縣市時回傳 null
 async function findShops(s) {
   if ($('#pCty').hidden) return null;
   const idx = await loadIdx(), { k, words } = splitCty(idx, s); if (k && k !== $('#pCty').value && pe.keep !== s) setCty(k); // 手動換過縣市就照手動的
   const c = idx.find(x => x.k === $('#pCty').value); if (!c || !words.length) return null;
   const rows = await loadCty(c.k), n = nearPt();
-  return (isJp(c.k) ? matchJp : matchShops)(rows, words, n && ctyAt(idx, n) === c ? n : null);
+  const l = (isJp(c.k) ? matchJp : matchShops)(rows, words, n && ctyAt(idx, n) === c ? n : null);
+  if (isJp(c.k)) return l.map(r => ({ ...r, addr: nz(r.addr).startsWith(nz(c.n)) ? r.addr : c.n + r.addr }));
+  const towns = await loadTowns(), cty = /[縣市]$/.test(c.n) ? c.n : ''; return l.map(r => ({ ...r, addr: fullAddr(r.addr, r, towns, cty) }));
 }
 const isCode = s => parseSpot(s) || OLC_RE.test(s) || /^https?:\/\//.test(s);
 let liveT = 0;
@@ -1485,7 +1552,7 @@ async function liveFind() {
   let l; try { l = await findShops(s); } catch (e) { console.warn(e); }
   clearTimeout(wait); if (pe !== mine || seq !== mine.seq) return;
   if (!l) { showRes([]); if ($('#pCty').value || msg.textContent === '載入店家資料…') msg.textContent = '按「搜尋」找這個地方。'; return; }
-  showRes(l); msg.textContent = l.length ? '點一個就會標好位置。沒有你要的，再按「搜尋」。' : '按「搜尋」再找找看。';
+  showRes(l); msg.textContent = l.length ? '點店名就會標好位置，點「Google」可以先核對地址。沒有你要的，再按「搜尋」。' : '按「搜尋」再找找看。';
 }
 async function findCode(s) {
   const mine = pe, m = OLC_RE.exec(s), msg = $('#pMsg'), code = m[1] + '+' + m[2]; let p;
@@ -1520,7 +1587,11 @@ async function findPlace() {
   let l = [], bad = 0;
   try {
     const j = await get(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=zh-TW,zh&q=${encodeURIComponent(s)}${n ? `&viewbox=${[n.lng - .4, n.lat + .4, n.lng + .4, n.lat - .4].map(x => x.toFixed(2)).join()}` : ''}`);
-    l = j.map(x => { const a = String(x.display_name || '').split(',').map(y => y.trim()); return { lat: +x.lat, lng: +x.lon, name: x.name || a[0], addr: a.slice(1).filter(y => !/^[\d-]+$/.test(y)).slice(-4).reverse().filter(y => !/^[臺台]灣$/.test(y)).join(' ') }; });
+    const towns = await loadTowns();
+    l = j.map(x => {
+      const a = String(x.display_name || '').split(',').map(y => y.trim()), at = { lat: +x.lat, lng: +x.lon };
+      if (/^[臺台]灣$/.test(a[a.length - 1]) && townAt(towns, at)) return { ...at, name: x.name || a[0], addr: fullAddr(a.slice(x.name ? 1 : 0).filter(y => /[村里路街道段巷弄號]$/.test(y)).reverse().join(''), at, towns) };
+      return { lat: +x.lat, lng: +x.lon, name: x.name || a[0], addr: a.slice(1).filter(y => !/^[\d-]+$/.test(y)).slice(-4).reverse().filter(y => !/^[臺台]灣$/.test(y)).join(' ') }; });
   } catch (e) { console.warn(e); bad++; }
   if (!l.length && !own.length) try {
     const j = await get(`https://photon.komoot.io/api/?limit=8&q=${encodeURIComponent(s)}${n ? `&lat=${n.lat.toFixed(2)}&lon=${n.lng.toFixed(2)}` : ''}`);
@@ -1556,7 +1627,7 @@ $('#pQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDe
 $('#pRes').addEventListener('click', e => {
   const b = e.target.closest('[data-i]'); if (!b) return; const all = [...$('#pRes').children];
   if (all.some(x => x.hidden)) { all.forEach(x => x.hidden = false); return $('#pMsg').textContent = ''; }
-  pickRes(+b.dataset.i); if (all.length > 1) { all.forEach(x => x.hidden = x !== b); $('#pMsg').textContent = '標好了，看看地圖對不對。要換別家，再點一次店名。'; }
+  pickRes(+b.dataset.i); if (all.length > 1) { all.forEach(x => x.hidden = x !== b.parentElement); $('#pMsg').textContent = '標好了，看看地圖對不對。要換別家，再點一次店名。'; }
 });
 $('#placeForm').addEventListener('change', e => {
   if (e.target.name === 'pstay') { $('#pStayN').hidden = e.target.value !== '0'; if (e.target.value === '0') $('#pStayN').focus(); }
